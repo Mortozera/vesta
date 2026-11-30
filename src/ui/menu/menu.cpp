@@ -18,6 +18,7 @@
 #include <d3dcompiler.h>
 
 #include <ui/menu/internal.hpp>
+#include <ui/menu/virtual_skin_studio.hpp>
 #include <ui/overlay/overlay.hpp>
 
 namespace ui
@@ -263,6 +264,14 @@ void menu_t::draw_sidebar()
             ImGui::Dummy({0.0f, 6.0f});
     }
 
+    ImGui::SetCursorPosX(20.0f);
+    ImGui::Dummy({0.0f, 6.0f});
+    ImGui::SetCursorPosX(20.0f);
+    if (ImGui::Button("Skin Studio", {200.0f, 36.0f}) && m_page != 4)
+    {
+        m_page = 4;
+        reset_content_animation();
+    }
     ImGui::EndChild();
 }
 
@@ -280,6 +289,13 @@ void menu_t::draw_content()
         draw_triggerbot();
     else if (m_page == 2)
         draw_visuals();
+    else if (m_page == 4)
+    {
+        ImGui::SetCursorPosX(16.0f);
+        ImGui::BeginChild("##virtual_skin_studio", {678.0f, 630.0f}, false);
+        virtual_skin_studio::draw();
+        ImGui::EndChild();
+    }
     else
         draw_misc();
 
