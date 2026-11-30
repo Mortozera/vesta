@@ -63,6 +63,7 @@ inline void draw() {
     ImGui::Text("Itens locais: %d",static_cast<int>(items.size()));
     if(!saved) ImGui::TextUnformatted("Erro ao salvar inventario local.");
     ImGui::Separator();
+    ImGui::TextUnformatted("Inventario - editar itens");
     for(size_t i=0;i<items.size();) {
         const auto& item=items[i];
         std::string label=item.model+" | "+item.finish+" | "+item.name;
@@ -70,6 +71,19 @@ inline void draw() {
         ImGui::PushID(static_cast<int>(i));
         ImGui::TextUnformatted(label.c_str());
         ImGui::Text("Desgaste %.3f | Padrao %d | Contador %d",item.wear,item.pattern,item.counter);
+        if(ImGui::Button("Carregar personalizacao")) {
+            for(int j=0;j<IM_ARRAYSIZE(models);++j) if(item.model==models[j]) model=j;
+            for(int j=0;j<IM_ARRAYSIZE(finishes);++j) if(item.finish==finishes[j]) finish=j;
+            wear=item.wear; pattern=item.pattern; counter=item.counter;
+            const auto count=item.name.copy(name,sizeof(name)-1);
+            name[count]='\0';
+        }
+        ImGui::SameLine();
+        if(ImGui::Button("Atualizar item")) {
+            items[i]={models[model],finishes[finish],name,wear,pattern,counter};
+            saved=save(items);
+        }
+        ImGui::SameLine();
         bool remove=ImGui::Button("Remover");
         ImGui::PopID();
         if(remove) { items.erase(items.begin()+i); saved=save(items); } else ++i;
