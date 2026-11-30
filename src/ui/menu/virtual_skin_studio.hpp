@@ -39,6 +39,21 @@ inline void draw() {
     ImGui::SliderInt("Padrao",&pattern,0,1000);
     ImGui::SliderInt("Contador simulado",&counter,0,999999);
     ImGui::InputText("Nome personalizado",name,sizeof(name));
+    ImGui::TextUnformatted("Amostra de material (2D)");
+    const ImU32 colors[]={IM_COL32(48,52,58,255),IM_COL32(245,158,11,255),IM_COL32(175,185,195,255),IM_COL32(40,110,220,255),IM_COL32(190,45,55,255)};
+    const ImVec2 p=ImGui::GetCursorScreenPos();
+    const ImVec2 q={p.x+240.0f,p.y+76.0f};
+    auto* d=ImGui::GetWindowDrawList();
+    d->AddRectFilled(p,q,colors[finish],8.0f);
+    d->PushClipRect(p,q,true);
+    for(int n=0;n<24;++n) {
+        const float x=p.x+float((n*37+pattern*13)%240);
+        const float y=p.y+float((n*19+pattern*7)%76);
+        d->AddLine({x,y},{x+12.0f,y+4.0f},IM_COL32(255,255,255,static_cast<int>(wear*150)),1.0f);
+    }
+    d->PopClipRect();
+    d->AddRect(p,q,IM_COL32(245,158,11,255),8.0f);
+    ImGui::Dummy({240.0f,80.0f});
     if(ImGui::Button("Adicionar ao inventario virtual") && items.size()<5000) {
         items.push_back({models[model],finishes[finish],name,wear,pattern,counter});
         saved=save(items);
