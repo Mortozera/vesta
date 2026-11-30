@@ -7,16 +7,20 @@
 #include <iomanip>
 namespace virtual_skin_studio {
 struct Item { std::string model, finish, name; float wear; int pattern, counter; };
-inline std::vector<Item> load() {
+inline const char* profile_path(int profile) {
+    static const char* paths[]={"aimnexus_virtual_inventory.txt","aimnexus_virtual_inventory_2.txt","aimnexus_virtual_inventory_3.txt"};
+    return paths[profile];
+}
+inline std::vector<Item> load(int profile=0) {
     std::vector<Item> items;
-    std::ifstream in("aimnexus_virtual_inventory.txt");
+    std::ifstream in(profile_path(profile));
     Item item{};
     while(items.size()<5000 && in >> std::quoted(item.model) >> std::quoted(item.finish) >> std::quoted(item.name) >> item.wear >> item.pattern >> item.counter)
         items.push_back(item);
     return items;
 }
-inline bool save(const std::vector<Item>& items) {
-    std::ofstream out("aimnexus_virtual_inventory.txt", std::ios::trunc);
+inline bool save(const std::vector<Item>& items, int profile) {
+    std::ofstream out(profile_path(profile), std::ios::trunc);
     for(const auto& i:items)
         out << std::quoted(i.model) << ' ' << std::quoted(i.finish) << ' ' << std::quoted(i.name) << ' ' << i.wear << ' ' << i.pattern << ' ' << i.counter << '\n';
     out.flush();
@@ -28,10 +32,20 @@ inline void draw() {
     static int model=0, finish=0, pattern=0, counter=0;
     static float wear=0.1f;
     static char name[128]={}, search[128]={};
-    static std::vector<Item> items=load();
+    static int profile=0;
+    static std::vector<Item> items=load(profile);
     static bool saved=true;
     ImGui::TextColored(ImVec4(0.96f,0.62f,0.04f,1),"AIMNEXUS | Skin Studio");
     ImGui::TextUnformatted("Inventario virtual local - demonstracao");
+    const char* profiles[]={"Colecao principal","Colecao 2","Colecao 3"};
+    int next_profile=profile;
+    if(ImGui::Combo("Perfil local",&next_profile,profiles,IM_ARRAYSIZE(profiles))) {
+        if(save(items,profile)) {
+            profile=next_profile;
+            items=load(profile);
+            saved=true;
+        } else saved=false;
+    }
     ImGui::InputText("Pesquisar",search,sizeof(search));
     ImGui::Combo("Modelo",&model,models,IM_ARRAYSIZE(models));
     ImGui::Combo("Acabamento",&finish,finishes,IM_ARRAYSIZE(finishes));
@@ -56,10 +70,10 @@ inline void draw() {
     ImGui::Dummy({240.0f,80.0f});
     if(ImGui::Button("Adicionar ao inventario virtual") && items.size()<5000) {
         items.push_back({models[model],finishes[finish],name,wear,pattern,counter});
-        saved=save(items);
+        saved=save(items,profile);
     }
     ImGui::SameLine();
-    if(ImGui::Button("Salvar")) saved=save(items);
+    if(ImGui::Button("Salvar")) saved=save(items,profile);
     ImGui::Text("Itens locais: %d",static_cast<int>(items.size()));
     if(!saved) ImGui::TextUnformatted("Erro ao salvar inventario local.");
     ImGui::Separator();
@@ -81,12 +95,12 @@ inline void draw() {
         ImGui::SameLine();
         if(ImGui::Button("Atualizar item")) {
             items[i]={models[model],finishes[finish],name,wear,pattern,counter};
-            saved=save(items);
+            saved=save(items,profile);
         }
         ImGui::SameLine();
         bool remove=ImGui::Button("Remover");
         ImGui::PopID();
-        if(remove) { items.erase(items.begin()+i); saved=save(items); } else ++i;
+        if(remove) { items.erase(items.begin()+i); saved=save(items,profile); } else ++i;
     }
 }
 }
