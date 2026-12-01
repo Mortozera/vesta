@@ -27,7 +27,7 @@ inline bool save(const std::vector<Item>& items, int profile) {
     return static_cast<bool>(out);
 }
 inline void draw() {
-    static const char* models[] = {"AK-47","AWP","M4A4","Glock-18","Desert Eagle","Faca","Luvas"};
+    static const char* models[] = {"AK-47","AWP","M4A4","Glock-18","Desert Eagle","Faca","Luvas","Agente","M4A1-S","USP-S","P250","MP9","MAC-10","FAMAS","Galil AR","AUG","SG 553","SSG 08","P90","UMP-45","Nova","XM1014"};
     static const char* finishes[] = {"Carbono","Dourado","Metal escovado","Azul","Vermelho"};
     static int model=0, finish=0, pattern=0, counter=0;
     static float wear=0.1f;
@@ -37,7 +37,7 @@ inline void draw() {
     static bool saved=true;
     ImGui::TextColored(ImVec4(0.96f,0.62f,0.04f,1),"AIMNEXUS | Skin Studio");
     ImGui::TextUnformatted("Inventario virtual local - demonstracao");
-    const char* profiles[]={"Colecao principal","Colecao 2","Colecao 3"};
+    const char* profiles[]={"Colecao principal","Terrorista (virtual)","Contra-Terrorista (virtual)"};
     int next_profile=profile;
     if(ImGui::Combo("Perfil local",&next_profile,profiles,IM_ARRAYSIZE(profiles))) {
         if(save(items,profile)) {
