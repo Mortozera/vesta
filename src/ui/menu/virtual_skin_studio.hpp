@@ -5,6 +5,7 @@
 #include <cstring>
 #include <fstream>
 #include <iomanip>
+#include <cmath>
 namespace virtual_skin_studio {
 struct Item { std::string model, finish, name; float wear; int pattern, counter; };
 inline const char* profile_path(int profile) {
@@ -53,7 +54,12 @@ inline void draw() {
     ImGui::SliderInt("Padrao",&pattern,0,1000);
     ImGui::SliderInt("Contador simulado",&counter,0,999999);
     ImGui::InputText("Nome personalizado",name,sizeof(name));
-    ImGui::TextUnformatted("Amostra de material (2D)");
+    static float rotation=0.0f;
+    static int sticker=0;
+    const char* stickers[]={"Nenhum","Estrela","Coroa","Diamante"};
+    ImGui::Combo("Adesivo de demonstracao",&sticker,stickers,IM_ARRAYSIZE(stickers));
+    ImGui::SliderFloat("Rotacao da amostra",&rotation,-180.0f,180.0f);
+    ImGui::TextUnformatted("Amostra geometrica de material");
     const ImU32 colors[]={IM_COL32(48,52,58,255),IM_COL32(245,158,11,255),IM_COL32(175,185,195,255),IM_COL32(40,110,220,255),IM_COL32(190,45,55,255)};
     const ImVec2 p=ImGui::GetCursorScreenPos();
     const ImVec2 q={p.x+240.0f,p.y+76.0f};
@@ -65,6 +71,13 @@ inline void draw() {
         const float y=p.y+float((n*19+pattern*7)%76);
         d->AddLine({x,y},{x+12.0f,y+4.0f},IM_COL32(255,255,255,static_cast<int>(wear*150)),1.0f);
     }
+    const float angle=rotation*0.01745329252f;
+    const float cx=p.x+120.0f, cy=p.y+38.0f;
+    const float w=45.0f*std::cos(angle);
+    d->AddQuadFilled({cx-w,cy-20},{cx+w,cy-20},{cx+w+12,cy+20},{cx-w+12,cy+20},IM_COL32(25,25,30,210));
+    if(sticker==1) d->AddText({cx-18,cy-8},IM_COL32(255,220,80,255),"STAR");
+    if(sticker==2) d->AddText({cx-20,cy-8},IM_COL32(255,220,80,255),"CROWN");
+    if(sticker==3) d->AddQuadFilled({cx,cy-12},{cx+12,cy},{cx,cy+12},{cx-12,cy},IM_COL32(130,220,255,255));
     d->PopClipRect();
     d->AddRect(p,q,IM_COL32(245,158,11,255),8.0f);
     ImGui::Dummy({240.0f,80.0f});
