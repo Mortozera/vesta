@@ -2,12 +2,20 @@
 #include <imgui.h>
 #include <vector>
 #include <string>
-#include <cstring>
+#include <filesystem>
+#include <limits>
+#include <sstream>
 #include <fstream>
 #include <iomanip>
 #include <cmath>
 namespace virtual_skin_studio {
-struct Item { std::string model, finish, name; float wear; int pattern, counter; };
+struct Item {
+    std::string model, finish, name;
+    float wear;
+    int pattern, counter;
+    float rotation = 0.0f;
+    int sticker = 0;
+};
 inline const char* profile_path(int profile) {
     static const char* paths[]={"aimnexus_virtual_inventory.txt","aimnexus_virtual_inventory_2.txt","aimnexus_virtual_inventory_3.txt"};
     return paths[profile];
@@ -15,17 +23,41 @@ inline const char* profile_path(int profile) {
 inline std::vector<Item> load(int profile=0) {
     std::vector<Item> items;
     std::ifstream in(profile_path(profile));
-    Item item{};
-    while(items.size()<5000 && in >> std::quoted(item.model) >> std::quoted(item.finish) >> std::quoted(item.name) >> item.wear >> item.pattern >> item.counter)
+    std::string line;
+    while(items.size()<5000 && std::getline(in,line)) {
+        std::istringstream row(line);
+        Item item{};
+        if(!(row >> std::quoted(item.model) >> std::quoted(item.finish)
+                 >> std::quoted(item.name) >> item.wear >> item.pattern >> item.counter))
+            continue;
+        row >> std::ws;
+        if(!row.eof() && (!(row >> item.rotation >> item.sticker)
+                         || item.sticker < 0 || item.sticker > 3
+                         || !std::isfinite(item.rotation)
+                         || item.rotation < -180.0f || item.rotation > 180.0f))
+            continue;
         items.push_back(item);
+    }
     return items;
 }
 inline bool save(const std::vector<Item>& items, int profile) {
-    std::ofstream out(profile_path(profile), std::ios::trunc);
+    const std::filesystem::path path = profile_path(profile);
+    auto temporary = path;
+    temporary += ".tmp";
+    std::ofstream out(temporary, std::ios::trunc);
+    out << std::setprecision(std::numeric_limits<float>::max_digits10);
     for(const auto& i:items)
-        out << std::quoted(i.model) << ' ' << std::quoted(i.finish) << ' ' << std::quoted(i.name) << ' ' << i.wear << ' ' << i.pattern << ' ' << i.counter << '\n';
-    out.flush();
-    return static_cast<bool>(out);
+        out << std::quoted(i.model) << ' ' << std::quoted(i.finish) << ' ' << std::quoted(i.name)
+            << ' ' << i.wear << ' ' << i.pattern << ' ' << i.counter
+            << ' ' << i.rotation << ' ' << i.sticker << '\n';
+    out.close();
+    std::error_code error;
+    if(out) {
+        std::filesystem::rename(temporary, path, error);
+        if(!error) return true;
+    }
+    std::filesystem::remove(temporary, error);
+    return false;
 }
 inline void draw() {
     static const char* models[] = {"AK-47","AWP","M4A4","Glock-18","Desert Eagle","Faca","Luvas","Agente","M4A1-S","USP-S","P250","MP9","MAC-10","FAMAS","Galil AR","AUG","SG 553","SSG 08","P90","UMP-45","Nova","XM1014"};
@@ -82,7 +114,7 @@ inline void draw() {
     d->AddRect(p,q,IM_COL32(245,158,11,255),8.0f);
     ImGui::Dummy({240.0f,80.0f});
     if(ImGui::Button("Adicionar ao inventario virtual") && items.size()<5000) {
-        items.push_back({models[model],finishes[finish],name,wear,pattern,counter});
+        items.push_back({models[model],finishes[finish],name,wear,pattern,counter,rotation,sticker});
         saved=save(items,profile);
     }
     ImGui::SameLine();
@@ -98,16 +130,19 @@ inline void draw() {
         ImGui::PushID(static_cast<int>(i));
         ImGui::TextUnformatted(label.c_str());
         ImGui::Text("Desgaste %.3f | Padrao %d | Contador %d",item.wear,item.pattern,item.counter);
+        ImGui::Text("Adesivo: %s | Rotacao: %.0f graus",stickers[item.sticker],item.rotation);
         if(ImGui::Button("Carregar personalizacao")) {
             for(int j=0;j<IM_ARRAYSIZE(models);++j) if(item.model==models[j]) model=j;
             for(int j=0;j<IM_ARRAYSIZE(finishes);++j) if(item.finish==finishes[j]) finish=j;
             wear=item.wear; pattern=item.pattern; counter=item.counter;
+            rotation=item.rotation;
+            sticker=item.sticker;
             const auto count=item.name.copy(name,sizeof(name)-1);
             name[count]='\0';
         }
         ImGui::SameLine();
         if(ImGui::Button("Atualizar item")) {
-            items[i]={models[model],finishes[finish],name,wear,pattern,counter};
+            items[i]={models[model],finishes[finish],name,wear,pattern,counter,rotation,sticker};
             saved=save(items,profile);
         }
         ImGui::SameLine();
