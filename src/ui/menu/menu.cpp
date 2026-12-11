@@ -51,6 +51,23 @@ constexpr theme themes[]{
                  {89, 201, 255, 255}, {227, 244, 255, 255}, {157, 193, 222, 255}, {96, 188, 254, 112},
                  {81, 176, 255, 50}}, {menu_dock::top, menu_switch::outline, 11.0f, 0.68f, 0.45f}}
 };
+void draw_orbital_ribbons(ImDrawList* draw, ImVec2 center, float width, float height)
+{
+    const auto time = static_cast<float>(ImGui::GetTime());
+    for (int band = 0; band < 3; ++band)
+    {
+        const float phase = time * 0.48f + band * 1.9f;
+        const float drift = height * 0.08f * std::sin(phase);
+        const ImVec2 start{center.x - width, center.y + drift + height * 0.16f * (band - 1)};
+        const ImVec2 end{center.x + width, center.y - drift};
+        const ImVec2 c1{center.x - width * 0.26f, center.y - height * (0.42f + 0.1f * std::cos(phase))};
+        const ImVec2 c2{center.x + width * 0.32f, center.y + height * (0.37f + 0.08f * std::sin(phase))};
+        const auto glow = band == 1 ? IM_COL32(115, 104, 255, 13) : IM_COL32(62, 140, 255, 11);
+        const auto edge = band == 1 ? IM_COL32(177, 116, 255, 45) : IM_COL32(68, 149, 255, 39);
+        draw->AddBezierCubic(start, c1, c2, end, glow, 13.0f, 28);
+        draw->AddBezierCubic(start, c1, c2, end, edge, 1.25f, 28);
+    }
+}
 } // namespace
 
 bool menu_t::initialize(HWND hwnd)
@@ -225,6 +242,13 @@ void menu_t::draw()
         draw->PopClipRect();
         draw->AddRectFilled(min, max, packed(k_bg_base), g_menu_appearance.radius);
         draw->AddRect(min, max, packed(k_border), g_menu_appearance.radius);
+        if (g_menu_appearance.dock == menu_dock::bottom)
+        {
+            draw->PushClipRect({min.x + 4.0f, min.y + 53.0f}, {max.x - 4.0f, max.y - 7.0f}, true);
+            draw_orbital_ribbons(draw, {min.x + k_menu_width * 0.52f, min.y + k_menu_height * 0.34f},
+                                 k_menu_width * 0.54f, k_menu_height * 0.56f);
+            draw->PopClipRect();
+        }
         draw->AddLine({min.x + 20.0f, min.y + 1.0f}, {max.x - 20.0f, min.y + 1.0f}, packed(k_border_light));
 
         push_menu_font(render::fonts().menu_regular_12);
@@ -300,8 +324,19 @@ void menu_t::draw_navigation()
         const auto max = ImGui::GetItemRectMax();
         if (ImGui::IsItemHovered() && g_menu_appearance.glow > 0.0f)
             draw->AddRect(min, max, packed(k_accent), g_menu_appearance.radius, 0, 1.5f);
-        const ImVec2 icon{(min.x + max.x) * 0.5f, min.y + 12.0f};
-        const auto tint = packed(m_page == i ? k_accent : k_text_muted);
+        const auto selection = animate_selection(ImGui::GetItemID(), m_page == i);
+        const ImVec2 icon{(min.x + max.x) * 0.5f, min.y + 13.0f - selection * 2.0f};
+        const auto tint = packed(mix(k_text_muted, k_accent, selection));
+        if (selection > 0.01f && g_menu_appearance.glow > 0.0f)
+        {
+            const auto phase = static_cast<float>(ImGui::GetTime()) * 2.4f;
+            auto halo = k_accent;
+            halo.w *= selection * g_menu_appearance.glow * (0.35f + 0.14f * std::sin(phase));
+            draw->AddCircle(icon, 11.0f + 1.5f * std::sin(phase), packed(halo), 32, 1.0f);
+            draw->PathArcTo(icon, 14.0f, phase, phase + 1.8f, 12);
+            draw->PathStroke(packed(halo), 0, 1.5f);
+            soft_shadow(draw, min, max, g_menu_appearance.radius, {0.0f, 0.0f}, 9.0f, k_accent, halo.w * 0.55f);
+        }
         switch (i)
         {
             case 0:
@@ -391,26 +426,30 @@ void menu_t::draw_theme_panel()
 void menu_t::draw_orbital_appearance()
 {
     ImGui::SetCursorPos({16.0f + menu_body_x(), menu_body_y()});
-    ImGui::BeginChild("##orbital_appearance", {312.0f, 650.0f}, ImGuiChildFlags_None,
+    ImGui::BeginChild("##orbital_appearance", {328.0f, 650.0f}, ImGuiChildFlags_None,
                       ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoBackground);
     const auto origin = ImGui::GetWindowPos();
     auto* draw = ImGui::GetWindowDrawList();
-    const ImVec2 center{origin.x + 156.0f, origin.y + 292.0f};
-    draw->AddRectFilled(origin, {origin.x + 312.0f, origin.y + 650.0f}, packed(k_bg_panel), g_menu_appearance.radius);
-    draw->AddRect(origin, {origin.x + 312.0f, origin.y + 650.0f}, packed(k_border), g_menu_appearance.radius);
+    const ImVec2 center{origin.x + 164.0f, origin.y + 292.0f};
+    draw->AddRectFilled(origin, {origin.x + 328.0f, origin.y + 650.0f}, packed(k_bg_panel), g_menu_appearance.radius);
+    draw->AddRect(origin, {origin.x + 328.0f, origin.y + 650.0f}, packed(k_border), g_menu_appearance.radius);
     draw->AddCircleFilled(center, 122.0f, packed(mix(k_bg_panel, k_bg_card, 0.7f)), 64);
     draw->AddCircle(center, 140.0f, packed(k_border), 64);
     draw->AddCircle(center, 120.0f, packed(k_border_light), 64, 1.5f);
     draw->AddCircle(center, 86.0f, packed(k_border), 64);
+    if (g_menu_appearance.glow > 0.0f)
+        draw_orbital_ribbons(draw, center, 154.0f, 250.0f);
 
-    const ImVec2 top{center.x, center.y - 71.0f};
-    const ImVec2 bottom{center.x, center.y + 71.0f};
-    const ImVec2 left{center.x - 63.0f, center.y + 2.0f};
-    const ImVec2 right{center.x + 63.0f, center.y + 2.0f};
-    draw->AddTriangleFilled(top, left, center, IM_COL32(142, 95, 245, 255));
-    draw->AddTriangleFilled(top, center, right, IM_COL32(97, 186, 254, 255));
-    draw->AddTriangleFilled(left, bottom, center, IM_COL32(83, 54, 176, 255));
-    draw->AddTriangleFilled(center, bottom, right, IM_COL32(80, 130, 221, 255));
+    const float float_y = g_menu_appearance.glow * 6.0f * std::sin(static_cast<float>(ImGui::GetTime()) * 1.6f);
+    const ImVec2 gem{center.x, center.y + float_y};
+    const ImVec2 top{gem.x, gem.y - 71.0f};
+    const ImVec2 bottom{gem.x, gem.y + 71.0f};
+    const ImVec2 left{gem.x - 63.0f, gem.y + 2.0f};
+    const ImVec2 right{gem.x + 63.0f, gem.y + 2.0f};
+    draw->AddTriangleFilled(top, left, gem, IM_COL32(142, 95, 245, 255));
+    draw->AddTriangleFilled(top, gem, right, IM_COL32(97, 186, 254, 255));
+    draw->AddTriangleFilled(left, bottom, gem, IM_COL32(83, 54, 176, 255));
+    draw->AddTriangleFilled(gem, bottom, right, IM_COL32(80, 130, 221, 255));
     draw->AddLine(top, bottom, IM_COL32(213, 223, 255, 225), 1.0f);
     draw->AddLine(left, right, IM_COL32(213, 223, 255, 155), 1.0f);
     draw->AddLine(top, left, IM_COL32(231, 211, 255, 220), 1.0f);
@@ -446,12 +485,12 @@ void menu_t::draw_orbital_appearance()
 
 void menu_t::draw_visual_quick_controls()
 {
-    ImGui::SetCursorPos({340.0f + menu_body_x(), menu_body_y()});
+    ImGui::SetCursorPos({356.0f + menu_body_x(), menu_body_y()});
     ImGui::PushStyleColor(ImGuiCol_ChildBg, k_bg_panel);
     ImGui::PushStyleColor(ImGuiCol_Border, k_border);
     ImGui::PushStyleVar(ImGuiStyleVar_ChildRounding, g_menu_appearance.radius);
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, {16.0f, 16.0f});
-    if (ImGui::BeginChild("##visual_quick_controls", {372.0f, 650.0f},
+    if (ImGui::BeginChild("##visual_quick_controls", {290.0f, 650.0f},
                           ImGuiChildFlags_Borders | ImGuiChildFlags_AlwaysUseWindowPadding))
     {
         push_menu_font(render::fonts().menu_semibold_13);
@@ -462,11 +501,11 @@ void menu_t::draw_visual_quick_controls()
         auto& player = config::visual_settings.m_player;
         struct quick_control { const char* label; const char* description; bool& enabled; };
         const quick_control controls[]{
-            {"Caixa", "Contorno em volta do jogador", player.m_box.enabled},
-            {"Esqueleto", "Linhas entre as articulações", player.m_skeleton.enabled},
+            {"Caixa", "Contorno do jogador", player.m_box.enabled},
+            {"Esqueleto", "Linhas das articulações", player.m_skeleton.enabled},
             {"Vida", "Barra com o estado de vida", player.m_health_bar.enabled},
             {"Nome", "Identificação do jogador", player.m_name.enabled},
-            {"Chams", "Acabamento colorido do modelo", config::visual_settings.m_chams.enabled},
+            {"Chams", "Cor do modelo", config::visual_settings.m_chams.enabled},
             {"Colete", "Barra do nível de proteção", player.m_armor_bar.enabled},
         };
         for (const auto& control : controls)

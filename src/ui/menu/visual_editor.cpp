@@ -161,7 +161,7 @@ void draw_panel_frame(ImDrawList* draw, const ImVec2 panel_min, const ImVec2 pan
     draw->AddRect(panel_min, panel_max, packed(k_border), g_menu_appearance.radius);
     draw->AddLine({panel_min.x + 20.0f, panel_min.y + 1.0f}, {panel_max.x - 20.0f, panel_min.y + 1.0f},
                   IM_COL32(255, 255, 255, 20));
-    draw_section_title(draw, panel_min + ImVec2{20.0f, 20.0f}, panel_max.x - 20.0f,
+    draw_section_title(draw, panel_min + ImVec2{20.0f, 20.0f}, panel_max.x - 120.0f,
                        "Prévia ao vivo");
 }
 
@@ -799,19 +799,20 @@ void orbit_model(bool& orbiting, const preview_stage& stage)
 
 void menu_t::draw_visual_editor()
 {
-    ImGui::SetCursorPos({724.0f + menu_body_x(), menu_body_y()});
+    const ImVec2 panel_size{m_visual_advanced ? k_panel_size.x : 386.0f, k_panel_size.y};
+    ImGui::SetCursorPos({(m_visual_advanced ? 724.0f : 658.0f) + menu_body_x(), menu_body_y()});
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, {0.0f, 0.0f});
-    ImGui::BeginChild("##esp_visual_editor", k_panel_size, ImGuiChildFlags_None,
+    ImGui::BeginChild("##esp_visual_editor", panel_size, ImGuiChildFlags_None,
                       ImGuiWindowFlags_NoBackground | ImGuiWindowFlags_NoScrollbar);
 
     const auto panel_min = ImGui::GetWindowPos();
     auto* draw = ImGui::GetWindowDrawList();
-    draw_panel_frame(draw, panel_min, panel_min + k_panel_size, 1.0f);
+    draw_panel_frame(draw, panel_min, panel_min + panel_size, 1.0f);
 
     // The model and the player box sit centered in the stage; the composition spans from slightly above the image top
     // to the feet.
     preview_stage stage{
-        .draw = draw, .min = panel_min + ImVec2{16.0f, 54.0f}, .max = panel_min + ImVec2{304.0f, 634.0f}};
+        .draw = draw, .min = panel_min + ImVec2{16.0f, 54.0f}, .max = panel_min + ImVec2{panel_size.x - 16.0f, 634.0f}};
     constexpr auto composition_top = -16.0f;
     constexpr auto composition_bottom = 380.0f;
     stage.image_min = {stage.min.x + (stage.max.x - stage.min.x - k_image_size.x) * 0.5f,
@@ -822,12 +823,37 @@ void menu_t::draw_visual_editor()
 
     auto* live_texture = render_live_model();
     stage.live_model = live_texture != nullptr;
+    const auto badge_x = panel_min.x + panel_size.x - 112.0f;
+    const auto badge_y = panel_min.y + 16.0f;
+    draw->AddRectFilled({badge_x, badge_y}, {badge_x + 95.0f, badge_y + 23.0f}, packed(k_bg_card), 11.0f);
+    draw->AddCircleFilled({badge_x + 11.0f, badge_y + 11.5f}, 3.0f,
+                          stage.live_model ? IM_COL32(111, 240, 148, 255) : packed(k_accent), 16);
+    draw->AddText({badge_x + 21.0f, badge_y + 5.0f}, packed(k_text_main),
+                  stage.live_model ? "Modelo 3D" : "Manequim");
     stage.live_hitboxes = preview_hitboxes();
 
-    const auto base = stage.point({0.5f, 0.83f});
-    draw->AddEllipse(base, {116.0f, 25.0f}, packed(k_border_light), 0.0f, 0, 1.5f);
-    draw->AddEllipse(base, {96.0f, 17.0f}, packed(k_border), 0.0f, 0, 1.0f);
     draw->PushClipRect(stage.min + ImVec2{1.0f, 1.0f}, stage.max - ImVec2{1.0f, 1.0f}, true);
+    draw->AddRectFilled(stage.min, stage.max, packed(k_bg_panel), 16.0f);
+    const auto base = stage.point({0.5f, 0.83f});
+    draw->AddEllipseFilled({base.x, base.y + 8.0f}, {119.0f, 29.0f}, packed(k_bg_base), 0.0f, 48);
+    draw->AddEllipseFilled(base, {109.0f, 22.0f}, packed(k_bg_card), 0.0f, 48);
+    draw->AddEllipse(base, {116.0f, 25.0f}, packed(k_accent), 0.0f, 48, 1.5f);
+    draw->AddEllipse({base.x, base.y + 9.0f}, {139.0f, 35.0f}, packed(k_border_light), 0.0f, 48, 1.0f);
+    if (g_menu_appearance.glow > 0.0f)
+    {
+        const auto center = stage.point({0.5f, 0.48f});
+        const ImVec2 radius{(stage.max.x - stage.min.x) * 0.45f, 66.0f};
+        draw->AddEllipse(center, radius, packed(k_border), 0.0f, 48, 1.0f);
+        const auto phase = static_cast<float>(ImGui::GetTime()) * 0.9f;
+        auto halo = k_accent;
+        halo.w = 0.12f * g_menu_appearance.glow;
+        for (const float angle : {phase, phase + std::numbers::pi_v<float>})
+        {
+            const ImVec2 light{center.x + radius.x * std::cos(angle), center.y + radius.y * std::sin(angle)};
+            draw->AddCircleFilled(light, 8.0f, packed(halo), 20);
+            draw->AddCircleFilled(light, 3.0f, packed(k_accent), 16);
+        }
+    }
     draw_model_image(stage, live_texture);
 
     auto& player = config::visual_settings.m_player;

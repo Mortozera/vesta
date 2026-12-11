@@ -43,7 +43,7 @@ private:
     bool m_menu_hotkey_was_down{};
     bool m_open_pending{};
     HWND m_hwnd{};
-    int m_page{};
+    int m_page{3};
     int m_weapon_group{-1};
     int m_visual_group{};
     bool m_visual_advanced{};
