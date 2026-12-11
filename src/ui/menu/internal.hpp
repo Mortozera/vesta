@@ -61,9 +61,9 @@ inline ImVec4 k_border{1.0f, 1.0f, 1.0f, 0.06f};
 
 inline ImVec4 k_border_light{1.0f, 1.0f, 1.0f, 0.12f};
 
-inline constexpr float k_menu_width = 950.0f;
+inline constexpr float k_menu_width = 1060.0f;
 
-inline constexpr float k_menu_height = 740.0f;
+inline constexpr float k_menu_height = 835.0f;
 
 [[nodiscard]] ImVec4 menu_color(const render::draw::rgba color);
 

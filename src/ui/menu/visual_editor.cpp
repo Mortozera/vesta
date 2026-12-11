@@ -150,16 +150,7 @@ struct preview_fonts
 }
 
 // Opens the editor quickly and closes it a little faster; returns the eased reveal, or 0 once fully closed.
-[[nodiscard]] float advance_reveal(float& animation, const bool requested)
-{
-    const auto delta_time = std::min(ImGui::GetIO().DeltaTime, 1.0f / 30.0f);
-    animation =
-        requested ? std::min(1.0f, animation + delta_time / 0.12f) : std::max(0.0f, animation - delta_time / 0.07f);
-    if (animation <= 0.0f)
-        return 0.0f;
-    const auto progress = std::clamp(animation, 0.0f, 1.0f);
-    return requested ? 1.0f - std::pow(1.0f - progress, 3.0f) : progress;
-}
+
 
 void draw_panel_frame(ImDrawList* draw, const ImVec2 panel_min, const ImVec2 panel_max, const float reveal)
 {
@@ -171,7 +162,7 @@ void draw_panel_frame(ImDrawList* draw, const ImVec2 panel_min, const ImVec2 pan
     draw->AddLine({panel_min.x + 20.0f, panel_min.y + 1.0f}, {panel_max.x - 20.0f, panel_min.y + 1.0f},
                   IM_COL32(255, 255, 255, 20));
     draw_section_title(draw, panel_min + ImVec2{20.0f, 20.0f}, panel_max.x - 20.0f,
-                       render::localization::tr("ESP EDITOR"));
+                       "Prévia ao vivo");
 }
 
 // Renders the agent last seen in a match through the chams preview, with the configured chams material; null when GPU
@@ -211,8 +202,18 @@ void draw_model_image(const preview_stage& stage, ID3D11ShaderResourceView* text
     }
     else
     {
-        stage.draw->AddText(stage.image_min + ImVec2{72.0f, 190.0f}, packed(k_text_muted),
-                            render::localization::tr("PREVIEW UNAVAILABLE"));
+        const auto& chams = config::visual_settings.m_chams;
+        const auto color = packed(chams.enabled && (chams.visible.enabled || chams.invisible.enabled)
+                                      ? k_accent : mix(k_bg_card, k_text_muted, 0.65f));
+        for (const auto& part : k_preview_hitboxes)
+        {
+            const auto a = stage.point(part.from);
+            const auto b = stage.point(part.to);
+            const auto radius = part.radius * 0.82f;
+            stage.draw->AddLine(a, b, color, radius * 2.0f);
+            stage.draw->AddCircleFilled(a, radius, color);
+            stage.draw->AddCircleFilled(b, radius, color);
+        }
     }
 }
 
@@ -798,28 +799,14 @@ void orbit_model(bool& orbiting, const preview_stage& stage)
 
 void menu_t::draw_visual_editor()
 {
-    const auto reveal = advance_reveal(m_visual_editor_animation, m_page == 2 && m_visual_group == 0);
-    if (reveal <= 0.0f)
-        return;
-
-    auto display = ImGui::GetIO().DisplaySize;
-    map_pointer_to_layout(display.x, display.y, display.x, display.y);
-    auto panel_x = g_menu_max.x + 12.0f;
-    if (panel_x + k_panel_size.x > display.x - 8.0f)
-        panel_x = std::max(8.0f, display.x - k_panel_size.x - 8.0f);
-
-    ImGui::SetNextWindowPos({panel_x + (1.0f - reveal) * 18.0f, g_menu_min.y}, ImGuiCond_Always);
-    ImGui::SetNextWindowSize(k_panel_size, ImGuiCond_Always);
+    ImGui::SetCursorPos({724.0f, 54.0f});
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, {0.0f, 0.0f});
-    ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 20.0f);
-    ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
-    ImGui::Begin("##esp_visual_editor", nullptr,
-                 ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize |
-                     ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoBackground | ImGuiWindowFlags_NoScrollbar);
+    ImGui::BeginChild("##esp_visual_editor", k_panel_size, ImGuiChildFlags_None,
+                      ImGuiWindowFlags_NoBackground | ImGuiWindowFlags_NoScrollbar);
 
     const auto panel_min = ImGui::GetWindowPos();
     auto* draw = ImGui::GetWindowDrawList();
-    draw_panel_frame(draw, panel_min, panel_min + k_panel_size, reveal);
+    draw_panel_frame(draw, panel_min, panel_min + k_panel_size, 1.0f);
 
     // The model and the player box sit centered in the stage; the composition spans from slightly above the image top
     // to the feet.
@@ -837,8 +824,11 @@ void menu_t::draw_visual_editor()
     stage.live_model = live_texture != nullptr;
     stage.live_hitboxes = preview_hitboxes();
 
+    const auto base = stage.point({0.5f, 0.83f});
+    draw->AddEllipse(base, {116.0f, 25.0f}, packed(k_border_light), 0.0f, 0, 1.5f);
+    draw->AddEllipse(base, {96.0f, 17.0f}, packed(k_border), 0.0f, 0, 1.0f);
     draw->PushClipRect(stage.min + ImVec2{1.0f, 1.0f}, stage.max - ImVec2{1.0f, 1.0f}, true);
-    draw_model_image(stage, live_texture ? live_texture : ui::bound_overlay().ct_preview_texture());
+    draw_model_image(stage, live_texture);
 
     auto& player = config::visual_settings.m_player;
     if (player.m_box.enabled)
@@ -868,7 +858,7 @@ void menu_t::draw_visual_editor()
     if (stage.live_model)
         orbit_model(m_preview_orbiting, stage);
 
-    ImGui::End();
-    ImGui::PopStyleVar(3);
+    ImGui::EndChild();
+    ImGui::PopStyleVar();
 }
 } // namespace ui

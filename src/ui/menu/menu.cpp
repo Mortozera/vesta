@@ -199,13 +199,12 @@ void menu_t::draw()
         draw_navigation();
         draw_theme_panel();
         draw_content();
+        if (m_page == 3)
+            draw_visual_editor();
         ImGui::PopFont();
 
         ImGui::End();
 
-        push_menu_font(render::fonts().menu_regular_12);
-        draw_visual_editor();
-        ImGui::PopFont();
         ImGui::PopStyleColor(13);
         ImGui::PopStyleVar(5);
     }
@@ -224,28 +223,29 @@ void menu_t::draw_navigation()
     static constexpr const char* modules[]{"Aimbot", "Recoil", "Triggerbot", "Visuais", "Utilitarios"};
     const auto origin = ImGui::GetWindowPos();
     auto* draw = ImGui::GetWindowDrawList();
-    const ImVec2 header_end{origin.x + k_menu_width, origin.y + 76.0f};
+    const ImVec2 header_end{origin.x + k_menu_width, origin.y + 52.0f};
     draw->AddRectFilled(origin, header_end, packed(k_bg_panel), 8.0f, ImDrawFlags_RoundCornersTop);
     draw->AddLine({origin.x, header_end.y}, header_end, packed(k_border));
-    draw->AddQuadFilled({origin.x + 24.0f, origin.y + 18.0f}, {origin.x + 43.0f, origin.y + 37.0f},
-                        {origin.x + 24.0f, origin.y + 56.0f}, {origin.x + 5.0f, origin.y + 37.0f}, packed(k_accent));
-    draw->AddQuadFilled({origin.x + 24.0f, origin.y + 29.0f}, {origin.x + 32.0f, origin.y + 37.0f},
-                        {origin.x + 24.0f, origin.y + 45.0f}, {origin.x + 16.0f, origin.y + 37.0f}, packed(k_bg_panel));
-    ImGui::SetCursorPos({54.0f, 23.0f});
+    draw->AddQuadFilled({origin.x + 24.0f, origin.y + 7.0f}, {origin.x + 43.0f, origin.y + 26.0f},
+                        {origin.x + 24.0f, origin.y + 45.0f}, {origin.x + 5.0f, origin.y + 26.0f}, packed(k_accent));
+    draw->AddQuadFilled({origin.x + 24.0f, origin.y + 18.0f}, {origin.x + 32.0f, origin.y + 26.0f},
+                        {origin.x + 24.0f, origin.y + 34.0f}, {origin.x + 16.0f, origin.y + 26.0f}, packed(k_bg_panel));
+    ImGui::SetCursorPos({54.0f, 12.0f});
     push_menu_font(render::fonts().menu_brand_30);
     ImGui::TextUnformatted("PrismCS2");
     ImGui::PopFont();
 
-    constexpr float nav_start = 252.0f;
+    constexpr float nav_start = 24.0f;
+    constexpr float dock_top = 780.0f;
     constexpr float nav_gap = 8.0f;
     constexpr auto module_count = IM_ARRAYSIZE(modules);
     constexpr float module_width = (k_menu_width - nav_start - 20.0f - nav_gap * (module_count - 1)) / module_count;
-    draw->AddRectFilled({origin.x + nav_start - 8.0f, origin.y + 12.0f},
-                        {header_end.x - 12.0f, origin.y + 64.0f}, packed(k_bg_base), 10.0f);
+    draw->AddRectFilled({origin.x + nav_start - 8.0f, origin.y + dock_top - 6.0f},
+                        {header_end.x - 12.0f, origin.y + dock_top + 45.0f}, packed(k_bg_base), 10.0f);
     ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 7.0f);
     for (int i = 0; i < module_count; ++i)
     {
-        ImGui::SetCursorPos({nav_start + (module_width + nav_gap) * i, 19.0f});
+        ImGui::SetCursorPos({nav_start + (module_width + nav_gap) * i, dock_top});
         const bool active = m_page == i;
         ImGui::PushStyleColor(ImGuiCol_Button, active ? k_bg_card : k_bg_panel);
         ImGui::PushStyleColor(ImGuiCol_Text, active ? k_text_main : k_text_muted);
@@ -275,6 +275,9 @@ void menu_t::draw_theme_panel()
         palette colors;
     };
     static constexpr theme themes[]{
+        {"Orbital", {{10, 15, 34, 255}, {19, 28, 55, 255}, {25, 36, 65, 255}, {18, 25, 48, 255},
+                     {255, 172, 105, 255}, {240, 244, 255, 255}, {162, 178, 213, 255}, {255, 153, 99, 105},
+                     {255, 153, 99, 46}}},
         {"Prism", {}},
         {"Aurora", {{6, 25, 27, 255}, {11, 41, 40, 255}, {20, 58, 53, 255}, {12, 44, 43, 255},
                     {77, 244, 163, 255}, {229, 255, 242, 255}, {155, 207, 194, 255}, {72, 232, 212, 105},
@@ -290,18 +293,18 @@ void menu_t::draw_theme_panel()
                      {81, 176, 255, 50}}}
     };
 
-    ImGui::SetCursorPos({724.0f, 88.0f});
+    ImGui::SetCursorPos({16.0f, 708.0f});
     ImGui::PushStyleColor(ImGuiCol_ChildBg, k_bg_panel);
     ImGui::PushStyleColor(ImGuiCol_Border, k_border);
-    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, {16.0f, 16.0f});
-    if (ImGui::BeginChild("##theme_panel", {210.0f, 636.0f},
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, {14.0f, 8.0f});
+    if (ImGui::BeginChild("##theme_panel", {k_menu_width - 32.0f, 62.0f},
                           ImGuiChildFlags_Borders | ImGuiChildFlags_AlwaysUseWindowPadding))
     {
         push_menu_font(render::fonts().menu_semibold_13);
         ImGui::TextUnformatted("Temas");
         ImGui::PopFont();
-        ImGui::Separator();
-        ImGui::Spacing();
+        ImGui::SameLine(0.0f, 22.0f);
+        const auto chip_width = (ImGui::GetContentRegionAvail().x - 8.0f * (IM_ARRAYSIZE(themes) - 1)) / IM_ARRAYSIZE(themes);
         ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 7.0f);
         for (const auto& item : themes)
         {
@@ -311,7 +314,7 @@ void menu_t::draw_theme_panel()
             ImGui::PushStyleColor(ImGuiCol_Button, selected ? k_bg_card : k_bg_base);
             ImGui::PushStyleColor(ImGuiCol_Text, selected ? tint : k_text_main);
             ImGui::PushStyleVar(ImGuiStyleVar_ButtonTextAlign, {0.08f, 0.24f});
-            if (ImGui::Button(item.name, {ImGui::GetContentRegionAvail().x, 52.0f}))
+            if (ImGui::Button(item.name, {chip_width, 44.0f}))
                 config::general_settings.palette = item.colors;
             ImGui::PopStyleVar();
             ImGui::PopStyleColor(2);
@@ -328,7 +331,8 @@ void menu_t::draw_theme_panel()
                 draw->AddRectFilled({x, max.y - 14.0f}, {x + width - 3.0f, max.y - 7.0f}, packed(swatches[i]), 2.0f);
             }
             ImGui::PopID();
-            ImGui::Spacing();
+            if (&item != &themes[IM_ARRAYSIZE(themes) - 1])
+                ImGui::SameLine(0.0f, 8.0f);
         }
         ImGui::PopStyleVar();
     }
@@ -339,7 +343,7 @@ void menu_t::draw_theme_panel()
 
 void menu_t::draw_content()
 {
-    ImGui::SetCursorPos({8.0f, 82.0f});
+    ImGui::SetCursorPos({8.0f, 54.0f});
     ImGui::BeginChild("##content", {710.0f, 650.0f}, false, ImGuiWindowFlags_NoScrollbar);
     m_content_animation = std::min(1.0f, m_content_animation + ImGui::GetIO().DeltaTime / 0.14f);
 
