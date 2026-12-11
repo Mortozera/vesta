@@ -51,7 +51,7 @@ void menu_t::draw_aimbot()
                                toggle_row("Lethal Only", global.aimbot_lethal_only);
                            }
                        });
-        card_in_column("recoil", "RECOIL CONTROL", 1, 1, [&] { rcs_row(global.aimbot_rcs); });
+
         if (global.aimbot_enabled)
             card_in_column("penetration", "PENETRATION", 3, 1,
                            [&]
@@ -81,7 +81,7 @@ void menu_t::draw_aimbot()
                                prediction_row(group.aimbot_prediction);
                                toggle_row("Lethal Only", group.aimbot_lethal_only);
                            });
-            card_in_column("recoil", "RECOIL CONTROL", 1, 1, [&] { rcs_row(group.aimbot_rcs); });
+
             card("penetration", "PENETRATION", 2,
                  [&]
                  {
