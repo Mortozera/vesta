@@ -30,6 +30,7 @@ private:
     void begin_combat_page(bool triggerbot);
     void end_combat_page();
     void draw_aimbot();
+    void draw_recoil();
     void draw_triggerbot();
     void draw_visuals();
     void draw_misc();

@@ -7,6 +7,24 @@ namespace ui
 using namespace ui::menu::detail;
 using namespace ui::menu::combat;
 
+void menu_t::draw_recoil()
+{
+    begin_combat_page(false);
+    auto& combat = config::combat_settings;
+    if (m_weapon_group < 0)
+    {
+        card("recoil", "RECOIL CONTROL", 1, [&] { rcs_row(combat.global.aimbot_rcs); });
+    }
+    else
+    {
+        auto& group = combat.overrides[m_weapon_group];
+        card("override", "OVERRIDE SETTINGS", 1, [&] { toggle_row("Inherit Global Settings", group.use_global); });
+        if (!group.use_global)
+            card("recoil", "RECOIL CONTROL", 1, [&] { rcs_row(group.aimbot_rcs); });
+    }
+    end_combat_page();
+}
+
 void menu_t::draw_aimbot()
 {
     begin_combat_page(false);

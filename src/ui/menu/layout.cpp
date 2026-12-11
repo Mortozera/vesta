@@ -705,7 +705,7 @@ void draw_nav_icon(ImDrawList* draw, int icon, ImVec2 center, ImU32 color)
     }
 }
 
-bool nav_button(const char* label, bool active, int icon)
+bool nav_button(const char* label, bool active, int icon, bool locked)
 {
     ImGui::InvisibleButton(label, {200.0f, 48.0f});
     const auto clicked = ImGui::IsItemClicked();
@@ -724,7 +724,18 @@ bool nav_button(const char* label, bool active, int icon)
     const auto background = mix(idle, k_accent, active_t);
     draw->AddRectFilled(min, max, packed(background), 14.0f);
     const auto color = packed(mix(k_text_muted, ImVec4{1, 1, 1, 1}, std::max(hover_t, active_t)));
-    draw_nav_icon(draw, icon, {min.x + 27.0f, min.y + 24.0f}, color);
+    if (locked)
+    {
+        const auto x = min.x + 27.0f;
+        const auto y = min.y + 24.0f;
+        draw->AddRect({x - 6.0f, y - 1.0f}, {x + 6.0f, y + 8.0f}, color, 2.0f);
+        draw->PathArcTo({x, y - 1.0f}, 4.0f, std::numbers::pi_v<float>, 2.0f * std::numbers::pi_v<float>);
+        draw->PathStroke(color);
+    }
+    else
+    {
+        draw_nav_icon(draw, icon, {min.x + 27.0f, min.y + 24.0f}, color);
+    }
     draw->AddText({min.x + 50.0f, min.y + (48.0f - ImGui::GetTextLineHeight()) * 0.5f}, color,
                   render::localization::tr(label));
     return clicked;

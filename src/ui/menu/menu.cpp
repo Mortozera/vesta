@@ -18,7 +18,6 @@
 #include <d3dcompiler.h>
 
 #include <ui/menu/internal.hpp>
-#include <ui/menu/virtual_skin_studio.hpp>
 #include <ui/overlay/overlay.hpp>
 
 namespace ui
@@ -247,30 +246,18 @@ void menu_t::draw_sidebar()
         }
     }
 
-    static constexpr const char* labels[]{"Aimbot", "Triggerbot", "Visuals", "Misc"};
+    static constexpr const char* labels[]{"Recoil", "Aimbot", "Triggerbot", "Wall / Visuals", "Misc", "Skin Studio"};
     ImGui::SetCursorPos({20.0f, 112.0f});
-    for (int i = 0; i < 4; ++i)
+    for (int i = 0; i < IM_ARRAYSIZE(labels); ++i)
     {
         ImGui::SetCursorPosX(20.0f);
-        ImGui::PushID(i);
-        const auto active = m_page == i;
-        if (nav_button(labels[i], active, i) && !active)
+        const bool active = m_page == i;
+        if (nav_button(labels[i], active, i == 0 ? 0 : i - 1, i != 0) && !active)
         {
             m_page = i;
             reset_content_animation();
         }
-        ImGui::PopID();
-        if (i != 3)
-            ImGui::Dummy({0.0f, 6.0f});
-    }
-
-    ImGui::SetCursorPosX(20.0f);
-    ImGui::Dummy({0.0f, 6.0f});
-    ImGui::SetCursorPosX(20.0f);
-    if (ImGui::Button("Skin Studio", {200.0f, 36.0f}) && m_page != 4)
-    {
-        m_page = 4;
-        reset_content_animation();
+        ImGui::Dummy({0.0f, 6.0f});
     }
     ImGui::EndChild();
 }
@@ -284,20 +271,23 @@ void menu_t::draw_content()
     ImGui::SetCursorPosY((1.0f - t) * 4.0f);
 
     if (m_page == 0)
-        draw_aimbot();
-    else if (m_page == 1)
-        draw_triggerbot();
-    else if (m_page == 2)
-        draw_visuals();
-    else if (m_page == 4)
     {
-        ImGui::SetCursorPosX(16.0f);
-        ImGui::BeginChild("##virtual_skin_studio", {678.0f, 630.0f}, false);
-        virtual_skin_studio::draw();
-        ImGui::EndChild();
+        draw_recoil();
     }
     else
-        draw_misc();
+    {
+        static constexpr const char* options[]{
+            "Mira automatica, ativacao, campo de visao e penetracao",
+            "Disparo automatico, atraso, alvo e ativacao",
+            "Wall / ESP, chams, radar, itens e granadas",
+            "Movimento, utilitarios, automacoes e scripts",
+            "Inventario virtual, acabamentos, adesivos e previa"
+        };
+        ImGui::SetCursorPos({24.0f, 24.0f});
+        ImGui::TextUnformatted("Aba bloqueada");
+        ImGui::SetCursorPosX(24.0f);
+        ImGui::TextDisabled("%s", options[m_page - 1]);
+    }
 
     ImGui::EndChild();
 }
