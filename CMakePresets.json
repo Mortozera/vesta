@@ -14,14 +14,14 @@
     },
     {
       "name": "debug",
-      "displayName": "vesta Debug (console)",
+      "displayName": "PrismCS2 Debug (console)",
       "description": "Debug build with console and diagnostics",
       "inherits": "msvc-base",
       "binaryDir": "${sourceDir}/build/debug"
     },
     {
       "name": "release",
-      "displayName": "vesta Release (clean)",
+      "displayName": "PrismCS2 Release (clean)",
       "description": "Optimized release build without the console module",
       "inherits": "msvc-base",
       "binaryDir": "${sourceDir}/build/release",
@@ -29,30 +29,30 @@
         "VESTA_PERF_LOG": "OFF",
         "VESTA_WINDOWED_PROFILE": "OFF",
         "VESTA_WINDOWED_SESSION": "OFF",
-        "VESTA_OUTPUT_NAME": "vesta"
+        "VESTA_OUTPUT_NAME": "PrismCS2"
       }
     },
     {
       "name": "profile",
-      "displayName": "vesta optimized CPU profiling",
+      "displayName": "PrismCS2 optimized CPU profiling",
       "inherits": "release",
       "binaryDir": "${sourceDir}/build/profile",
       "cacheVariables": {
         "VESTA_PERF_LOG": "ON",
-        "VESTA_OUTPUT_NAME": "vesta-profile"
+        "VESTA_OUTPUT_NAME": "PrismCS2-profile"
       }
     }
   ],
   "buildPresets": [
     {
       "name": "debug",
-      "displayName": "Build vesta Debug",
+      "displayName": "Build PrismCS2 Debug",
       "configurePreset": "debug",
       "configuration": "Debug"
     },
     {
       "name": "release",
-      "displayName": "Build vesta Release",
+      "displayName": "Build PrismCS2 Release",
       "configurePreset": "release",
       "configuration": "Release"
     },

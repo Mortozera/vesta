@@ -12,7 +12,7 @@ namespace config::file
 {
 // A saved configuration is one JSON document:
 //
-//   { "vesta": "config", "format": 2, "name": "Legit", "saved_at": 1760400000,
+//   { "PrismCS2": "config", "format": 2, "name": "Legit", "saved_at": 1760400000,
 //     "settings": { "combat_global": {...}, "combat_overrides": [...], "esp": {...}, "misc": {...} } }
 //
 // The name and the time live in the file itself, so a folder of these files is the whole list. Older files are the

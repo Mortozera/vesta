@@ -30,8 +30,8 @@ int fail_startup(app::startup_failure failure)
     std::wstring message{text.what};
     message += L"\n\n";
     message += text.action;
-    message += L"\n\nDetails: %TEMP%\\vesta\\logs";
-    ::MessageBoxW(nullptr, message.c_str(), L"Vesta", MB_OK | MB_ICONERROR);
+    message += L"\n\nDetails: %TEMP%\\PrismCS2\\logs";
+    ::MessageBoxW(nullptr, message.c_str(), L"PrismCS2", MB_OK | MB_ICONERROR);
     return 1;
 }
 
@@ -58,8 +58,8 @@ int run(int argc, char** argv)
         diagnostics::emit(diagnostics::event::startup_instance_failed, diagnostics::severity::error,
                           diagnostics::code_domain::win32, instance.error());
         const auto message =
-            std::format(L"Vesta could not initialize its single-instance guard (Win32 {}).", instance.error());
-        ::MessageBoxW(nullptr, message.c_str(), L"Vesta startup", MB_OK | MB_ICONERROR);
+            std::format(L"PrismCS2 could not initialize its single-instance guard (Win32 {}).", instance.error());
+        ::MessageBoxW(nullptr, message.c_str(), L"PrismCS2 startup", MB_OK | MB_ICONERROR);
         return 1;
     }
 
@@ -81,9 +81,9 @@ int run(int argc, char** argv)
                           diagnostics::code_domain::mode, static_cast<std::uint32_t>(storage.stage));
         wchar_t message[256]{};
         std::swprintf(message, std::size(message),
-                      L"Vesta user data initialization failed (stage %u, code %lu). Original files were preserved.",
+                      L"PrismCS2 user data initialization failed (stage %u, code %lu). Original files were preserved.",
                       static_cast<unsigned>(storage.stage), static_cast<unsigned long>(storage.error));
-        ::MessageBoxW(nullptr, message, L"Vesta user data", MB_OK | MB_ICONERROR);
+        ::MessageBoxW(nullptr, message, L"PrismCS2 user data", MB_OK | MB_ICONERROR);
         return 1;
     }
     diagnostics::emit(diagnostics::event::startup_storage_ready);
@@ -158,7 +158,20 @@ int run(int argc, char** argv)
         }
         // A fresh installation shows the in-game guide once; a returning user is not greeted again.
         config::first_run::evaluate(profile_existed, platform::windows::runtime_storage::paths().configs);
-        diagnostics::emit(diagnostics::event::startup_scripting_disabled);
+        diagnostics::emit(diagnostics::event::startup_scripting_begin);
+        if (!session.initialize_scripting())
+        {
+            app::context().diagnostics.warning("Lua runtime storage could not be initialized; scripting is disabled.");
+            diagnostics::emit(diagnostics::event::startup_scripting_disabled, diagnostics::severity::warning);
+            diagnostics::health().scripting.publish(1, diagnostics::readiness::state::error,
+                                                    diagnostics::readiness::reason::scripting_storage_failed);
+        }
+
+        else
+        {
+            diagnostics::health().scripting.publish(1, diagnostics::readiness::state::ready);
+            diagnostics::emit(diagnostics::event::startup_scripting_ready);
+        }
         config::publish_runtime_snapshot();
         session.initialize_trace();
 
@@ -174,7 +187,7 @@ int run(int argc, char** argv)
 
 int main(int argc, char** argv)
 {
-    // DLLs load from System32 only, never from the folder vesta.exe was started from: a downloaded executable often
+    // DLLs load from System32 only, never from the folder PrismCS2.exe was started from: a downloaded executable often
     // sits next to files nobody checked. The imports resolved before main are covered by /DEPENDENTLOADFLAG.
     ::SetDefaultDllDirectories(LOAD_LIBRARY_SEARCH_SYSTEM32);
     auto& journal = diagnostics::process_journal();
@@ -209,14 +222,14 @@ int main(int argc, char** argv)
         diagnostics::emit(diagnostics::event::bootstrap_exception, diagnostics::severity::error,
                           diagnostics::code_domain::system, static_cast<std::uint32_t>(error.code().value()));
         wchar_t message[160]{};
-        std::swprintf(message, std::size(message), L"Vesta initialization failed (system error %d).",
+        std::swprintf(message, std::size(message), L"PrismCS2 initialization failed (system error %d).",
                       error.code().value());
-        ::MessageBoxW(nullptr, message, L"Vesta startup", MB_OK | MB_ICONERROR);
+        ::MessageBoxW(nullptr, message, L"PrismCS2 startup", MB_OK | MB_ICONERROR);
     }
     catch (...)
     {
         diagnostics::emit(diagnostics::event::bootstrap_exception, diagnostics::severity::error);
-        ::MessageBoxW(nullptr, L"Vesta initialization failed. Resources were released.", L"Vesta startup",
+        ::MessageBoxW(nullptr, L"PrismCS2 initialization failed. Resources were released.", L"PrismCS2 startup",
                       MB_OK | MB_ICONERROR);
     }
     return result;

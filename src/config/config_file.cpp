@@ -171,7 +171,10 @@ std::expected<document, problem> parse(const std::string_view bytes, const bool 
         return std::unexpected(problem::too_complex);
 
     document result{};
-    if (const auto marker = root.find("vesta"); marker != root.end())
+    auto marker = root.find("PrismCS2");
+    if (marker == root.end())
+        marker = root.find("vesta");
+    if (marker != root.end())
     {
         if (!marker->is_string() || marker->get_ref<const std::string&>() != "config")
             return std::unexpected(problem::not_a_config);
@@ -226,7 +229,7 @@ std::expected<document, problem> read(const std::filesystem::path& path, const b
 std::string serialize(const std::string_view name, const nlohmann::json& settings, const std::int64_t saved_at)
 {
     nlohmann::ordered_json document;
-    document["vesta"] = "config";
+    document["PrismCS2"] = "config";
     document["format"] = k_format;
     document["name"] = std::string(name);
     document["saved_at"] = saved_at;

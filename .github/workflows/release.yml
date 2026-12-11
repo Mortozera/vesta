@@ -23,7 +23,7 @@ jobs:
       - name: Attest GitHub Actions build
         uses: actions/attest@v4
         with:
-          subject-path: build/bin/vesta.exe
+          subject-path: build/bin/PrismCS2.exe
       - name: Publish immutable GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -31,7 +31,7 @@ jobs:
         run: |
           $tag = "${{ github.ref_name }}"
           # The release carries the executable and nothing else.
-          $asset = "build/bin/vesta.exe"
+          $asset = "build/bin/PrismCS2.exe"
           $sha256 = (Get-FileHash $asset -Algorithm SHA256).Hash.ToLowerInvariant()
 
           $repositoryUrl = "${{ github.server_url }}/${{ github.repository }}"
@@ -39,7 +39,7 @@ jobs:
           $verificationNotes = @(
             "## Verified GitHub Actions build"
             ""
-            "The attached vesta.exe was compiled from this tag by GitHub Actions. Its signed build provenance links the binary to this repository, workflow run, commit, and tag."
+            "The attached PrismCS2.exe was compiled from this tag by GitHub Actions. Its signed build provenance links the binary to this repository, workflow run, commit, and tag."
             ""
             "Build: [$($env:GITHUB_SHA.Substring(0, 7))]($repositoryUrl/commit/$env:GITHUB_SHA) · [GitHub Actions run]($runUrl)"
             ""
@@ -48,7 +48,7 @@ jobs:
             "Verify the downloaded binary with GitHub CLI:"
             ""
             '```powershell'
-            "gh attestation verify .\\vesta.exe --repo ${{ github.repository }}"
+            "gh attestation verify .\\PrismCS2.exe --repo ${{ github.repository }}"
             '```'
             ""
             "License and third-party notices: [LICENSE]($repositoryUrl/blob/$tag/LICENSE) · [THIRD_PARTY_NOTICES.md]($repositoryUrl/blob/$tag/THIRD_PARTY_NOTICES.md)"
@@ -71,13 +71,13 @@ jobs:
             }
             # A draft left by an earlier run may hold other files; the published release must contain only the exe.
             $stale = @((gh release view $tag --json assets | ConvertFrom-Json).assets | ForEach-Object { $_.name } |
-              Where-Object { $_ -ne "vesta.exe" })
+              Where-Object { $_ -ne "PrismCS2.exe" })
             foreach ($name in $stale) {
               gh release delete-asset $tag $name --yes
               if ($LASTEXITCODE -ne 0) { throw "Failed to remove $name from the draft release." }
             }
             gh release upload $tag $asset --clobber
-            if ($LASTEXITCODE -ne 0) { throw "Failed to upload vesta.exe." }
+            if ($LASTEXITCODE -ne 0) { throw "Failed to upload PrismCS2.exe." }
             gh release edit $tag --notes-file RELEASE_NOTES.md
             if ($LASTEXITCODE -ne 0) { throw "Failed to update draft release notes." }
           } else {
@@ -92,7 +92,7 @@ jobs:
 
           $draft = gh release view $tag --json assets,isDraft | ConvertFrom-Json
           $actualAssets = @($draft.assets | ForEach-Object { $_.name })
-          if (-not $draft.isDraft -or $actualAssets.Count -ne 1 -or $actualAssets[0] -ne "vesta.exe") {
+          if (-not $draft.isDraft -or $actualAssets.Count -ne 1 -or $actualAssets[0] -ne "PrismCS2.exe") {
             throw "Draft validation failed. Assets: $($actualAssets -join ', ')"
           }
 

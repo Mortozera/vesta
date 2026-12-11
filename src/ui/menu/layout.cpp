@@ -63,8 +63,8 @@ void synchronize_menu_palette()
     for (auto* current = window; current; current = current->ParentWindow)
     {
         const auto name = std::string_view{current->Name ? current->Name : ""};
-        if (name == "##vesta_native_menu" || name == "##esp_visual_editor" || name == "##vesta_guide" ||
-            name == "##vesta_guide_dim")
+        if (name == "##prismcs2_native_menu" || name == "##esp_visual_editor" || name == "##prismcs2_guide" ||
+            name == "##prismcs2_guide_dim")
             return true;
     }
     return false;
@@ -579,10 +579,9 @@ void card_in_column(const char* id, const char* title, int rows, int column, cal
     if (card_height <= 0.0f)
         card_height = target_height;
     card_height = approach(card_height, target_height, 0.40f);
-    const auto card_max = ImVec2{card_min.x + g_cards_width, card_min.y + card_height};
     ImGui::PushStyleColor(ImGuiCol_ChildBg, k_bg_card);
     ImGui::PushStyleColor(ImGuiCol_Border, k_border);
-    ImGui::PushStyleVar(ImGuiStyleVar_ChildRounding, 14.0f);
+    ImGui::PushStyleVar(ImGuiStyleVar_ChildRounding, 5.0f);
     ImGui::PushStyleVar(ImGuiStyleVar_ChildBorderSize, 1.0f);
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, {20.0f, 16.0f});
     ImGui::BeginChild(id, {g_cards_width, card_height}, true,
@@ -628,116 +627,11 @@ bool tab_button(const char* label, bool active)
         soft_shadow(draw, min, max, 20.0f, {0.0f, 4.0f}, 9.0f, {k_accent.x, k_accent.y, k_accent.z, 1.0f},
                     active_t * 0.55f);
     }
-    const auto idle = mix(k_bg_card, k_bg_hover, hover_t);
-    draw->AddRectFilled(min, max, packed(mix(idle, k_accent, active_t)), 20.0f);
-    if (active_t < 0.99f && hover_t > 0.01f)
-        draw->AddRect(min, max, packed(mix(k_border, k_border_light, hover_t)), 20.0f);
+    const auto idle = mix(k_bg_panel, k_bg_card, hover_t);
+    draw->AddRectFilled(min, max, packed(mix(idle, k_bg_card, active_t)), 5.0f);
+    draw->AddRect(min, max, packed(mix(k_border, k_accent, active_t)), 5.0f);
     draw->AddText({min.x + 16.0f, min.y + (size.y - text_size.y) * 0.5f},
                   packed(mix(k_text_muted, ImVec4{1, 1, 1, 1}, std::max(hover_t, active_t))), text);
-    return clicked;
-}
-
-ImVec2 svg_point(ImVec2 center, float x, float y)
-{
-    constexpr auto scale = 0.78f;
-    return {center.x + (x - 12.0f) * scale, center.y + (y - 12.0f) * scale};
-}
-
-void svg_segment(ImDrawList* draw, ImVec2 from, ImVec2 to, ImU32 color, float thickness)
-{
-    draw->AddLine(from, to, color, thickness);
-    const auto cap_radius = thickness * 0.5f;
-    draw->AddCircleFilled(from, cap_radius, color, 12);
-    draw->AddCircleFilled(to, cap_radius, color, 12);
-}
-
-void svg_polyline(ImDrawList* draw, std::span<const ImVec2> points, ImU32 color, bool closed, float thickness)
-{
-    for (std::size_t i = 1; i < points.size(); ++i)
-    {
-        svg_segment(draw, points[i - 1], points[i], color, thickness);
-    }
-    if (closed && points.size() > 2)
-        svg_segment(draw, points.back(), points.front(), color, thickness);
-}
-
-void draw_nav_icon(ImDrawList* draw, int icon, ImVec2 center, ImU32 color)
-{
-    if (icon == 0)
-    {
-        draw->AddCircle(center, 6.2f, color, 32, 1.65f);
-        svg_segment(draw, svg_point(center, 12, 1.5f), svg_point(center, 12, 4.0f), color);
-        svg_segment(draw, svg_point(center, 12, 20.0f), svg_point(center, 12, 22.5f), color);
-        svg_segment(draw, svg_point(center, 1.5f, 12), svg_point(center, 4.0f, 12), color);
-        svg_segment(draw, svg_point(center, 20.0f, 12), svg_point(center, 22.5f, 12), color);
-        draw->AddCircleFilled(center, 1.35f, color, 18);
-    }
-    else if (icon == 1)
-    {
-        const std::array points{svg_point(center, 13, 2),  svg_point(center, 4, 14), svg_point(center, 11, 14),
-                                svg_point(center, 10, 22), svg_point(center, 20, 9), svg_point(center, 13, 9)};
-        svg_polyline(draw, points, color, true, 1.75f);
-    }
-    else if (icon == 2)
-    {
-        draw->PathClear();
-        draw->PathLineTo(svg_point(center, 2, 12));
-        draw->PathBezierCubicCurveTo(svg_point(center, 5.0f, 7.0f), svg_point(center, 8.0f, 5.0f),
-                                     svg_point(center, 12, 5.0f), 12);
-        draw->PathBezierCubicCurveTo(svg_point(center, 16.0f, 5.0f), svg_point(center, 19.0f, 7.0f),
-                                     svg_point(center, 22, 12), 12);
-        draw->PathBezierCubicCurveTo(svg_point(center, 19.0f, 17.0f), svg_point(center, 16.0f, 19.0f),
-                                     svg_point(center, 12, 19.0f), 12);
-        draw->PathBezierCubicCurveTo(svg_point(center, 8.0f, 19.0f), svg_point(center, 5.0f, 17.0f),
-                                     svg_point(center, 2, 12), 12);
-        draw->PathStroke(color, ImDrawFlags_Closed, 1.65f);
-        draw->AddCircle(center, 3.1f, color, 24, 1.65f);
-    }
-    else
-    {
-        constexpr std::array<ImVec2, 4> cells{ImVec2{4.0f, 4.0f}, ImVec2{13.0f, 4.0f}, ImVec2{4.0f, 13.0f},
-                                              ImVec2{13.0f, 13.0f}};
-        for (const auto& cell : cells)
-        {
-            draw->AddRect(svg_point(center, cell.x, cell.y), svg_point(center, cell.x + 7.0f, cell.y + 7.0f), color,
-                          1.8f, 0, 1.65f);
-        }
-    }
-}
-
-bool nav_button(const char* label, bool active, int icon, bool locked)
-{
-    ImGui::InvisibleButton(label, {200.0f, 48.0f});
-    const auto clicked = ImGui::IsItemClicked();
-    const auto hovered = ImGui::IsItemHovered();
-    pointer_cursor_if_hovered();
-    const auto id = ImGui::GetItemID();
-    const auto hover_t = animate_state(g_hover_animations, id, hovered);
-    const auto active_t = animate_selection(id, active);
-    const auto min = ImGui::GetItemRectMin();
-    const auto max = ImGui::GetItemRectMax();
-    auto* draw = ImGui::GetWindowDrawList();
-    if (active_t > 0.01f)
-        soft_shadow(draw, min, max, 14.0f, {0.0f, 5.0f}, 10.0f, {k_accent.x, k_accent.y, k_accent.z, 1.0f},
-                    active_t * 0.70f);
-    const auto idle = ImVec4{k_bg_hover.x, k_bg_hover.y, k_bg_hover.z, k_bg_hover.w * hover_t};
-    const auto background = mix(idle, k_accent, active_t);
-    draw->AddRectFilled(min, max, packed(background), 14.0f);
-    const auto color = packed(mix(k_text_muted, ImVec4{1, 1, 1, 1}, std::max(hover_t, active_t)));
-    if (locked)
-    {
-        const auto x = min.x + 27.0f;
-        const auto y = min.y + 24.0f;
-        draw->AddRect({x - 6.0f, y - 1.0f}, {x + 6.0f, y + 8.0f}, color, 2.0f);
-        draw->PathArcTo({x, y - 1.0f}, 4.0f, std::numbers::pi_v<float>, 2.0f * std::numbers::pi_v<float>);
-        draw->PathStroke(color);
-    }
-    else
-    {
-        draw_nav_icon(draw, icon, {min.x + 27.0f, min.y + 24.0f}, color);
-    }
-    draw->AddText({min.x + 50.0f, min.y + (48.0f - ImGui::GetTextLineHeight()) * 0.5f}, color,
-                  render::localization::tr(label));
     return clicked;
 }
 

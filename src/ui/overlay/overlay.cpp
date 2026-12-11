@@ -412,7 +412,7 @@ bool overlay_t::wait_for_signal(HANDLE signal, std::uint64_t observed_transition
     }
 }
 
-// The exit key: releases everything Vesta may be holding in the game and asks the overlay to stop.
+// The exit key: releases everything PrismCS2 may be holding in the game and asks the overlay to stop.
 void overlay_t::release_input_for_exit()
 {
     ::ClipCursor(nullptr);
@@ -1453,7 +1453,7 @@ void overlay_t::request_file(const file_request kind)
             std::optional<std::wstring> chosen{};
             if (kind == file_request::choose_config_folder)
             {
-                chosen = pick_folder(m_hwnd, L"Choose a folder for Vesta configs");
+                chosen = pick_folder(m_hwnd, L"Choose a folder for PrismCS2 configs");
             }
             else
             {
@@ -1470,12 +1470,12 @@ void overlay_t::request_file(const file_request kind)
                 if (kind == file_request::import_lua)
                 {
                     ofn.lpstrFilter = L"Lua scripts (*.lua)\0*.lua\0";
-                    ofn.lpstrTitle = L"Import Lua script into Vesta";
+                    ofn.lpstrTitle = L"Import Lua script into PrismCS2";
                 }
                 else
                 {
-                    ofn.lpstrFilter = L"Vesta config (*.cfg)\0*.cfg\0";
-                    ofn.lpstrTitle = L"Import a Vesta config";
+                    ofn.lpstrFilter = L"PrismCS2 config (*.cfg)\0*.cfg\0";
+                    ofn.lpstrTitle = L"Import a PrismCS2 config";
                 }
                 if (::GetOpenFileNameW(&ofn))
                     chosen = std::wstring{path.c_str()};

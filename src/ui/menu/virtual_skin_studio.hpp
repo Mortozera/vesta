@@ -17,12 +17,17 @@ struct Item {
     int sticker = 0;
 };
 inline const char* profile_path(int profile) {
-    static const char* paths[]={"aimnexus_virtual_inventory.txt","aimnexus_virtual_inventory_2.txt","aimnexus_virtual_inventory_3.txt"};
+    static const char* paths[]={"PrismCS2_inventory.txt","PrismCS2_inventory_2.txt","PrismCS2_inventory_3.txt"};
     return paths[profile];
 }
 inline std::vector<Item> load(int profile=0) {
     std::vector<Item> items;
     std::ifstream in(profile_path(profile));
+    if (!in && !std::filesystem::exists(profile_path(profile))) {
+        static const char* legacy[] = {"aimnexus_virtual_inventory.txt", "aimnexus_virtual_inventory_2.txt",
+                                       "aimnexus_virtual_inventory_3.txt"};
+        in.open(legacy[profile]);
+    }
     std::string line;
     while(items.size()<5000 && std::getline(in,line)) {
         std::istringstream row(line);
@@ -59,7 +64,7 @@ inline bool save(const std::vector<Item>& items, int profile) {
     std::filesystem::remove(temporary, error);
     return false;
 }
-inline void draw() {
+inline void draw(ImVec4 accent) {
     static const char* models[] = {"AK-47","AWP","M4A4","Glock-18","Desert Eagle","Faca","Luvas","Agente","M4A1-S","USP-S","P250","MP9","MAC-10","FAMAS","Galil AR","AUG","SG 553","SSG 08","P90","UMP-45","Nova","XM1014"};
     static const char* finishes[] = {"Carbono","Dourado","Metal escovado","Azul","Vermelho"};
     static int model=0, finish=0, pattern=0, counter=0;
@@ -68,7 +73,7 @@ inline void draw() {
     static int profile=0;
     static std::vector<Item> items=load(profile);
     static bool saved=true;
-    ImGui::TextColored(ImVec4(0.96f,0.62f,0.04f,1),"AIMNEXUS | Skin Studio");
+    ImGui::TextColored(accent,"PrismCS2 | Skin Studio");
     ImGui::TextUnformatted("Inventario virtual local - demonstracao");
     const char* profiles[]={"Colecao principal","Terrorista (virtual)","Contra-Terrorista (virtual)"};
     int next_profile=profile;
@@ -111,7 +116,7 @@ inline void draw() {
     if(sticker==2) d->AddText({cx-20,cy-8},IM_COL32(255,220,80,255),"CROWN");
     if(sticker==3) d->AddQuadFilled({cx,cy-12},{cx+12,cy},{cx,cy+12},{cx-12,cy},IM_COL32(130,220,255,255));
     d->PopClipRect();
-    d->AddRect(p,q,IM_COL32(245,158,11,255),8.0f);
+    d->AddRect(p,q,ImGui::ColorConvertFloat4ToU32(accent),8.0f);
     ImGui::Dummy({240.0f,80.0f});
     if(ImGui::Button("Adicionar ao inventario virtual") && items.size()<5000) {
         items.push_back({models[model],finishes[finish],name,wear,pattern,counter,rotation,sticker});

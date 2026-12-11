@@ -18,7 +18,7 @@ inline constexpr int k_resource_priority_count = 3;
 }
 
 // Windows priority classes in ascending order. Thread priorities are relative to the class, so moving the class moves
-// every Vesta thread (render, input, workers) together.
+// every PrismCS2 thread (render, input, workers) together.
 enum class cpu_class_rank : int
 {
     idle = 0,
@@ -31,7 +31,7 @@ enum class cpu_class_rank : int
 struct cpu_priority_plan
 {
     cpu_class_rank priority_class{cpu_class_rank::normal};
-    // Opts the process out of EcoQoS. Vesta is never the foreground process while the game runs, and Windows 11 may
+    // Opts the process out of EcoQoS. PrismCS2 is never the foreground process while the game runs, and Windows 11 may
     // otherwise run it on efficiency cores at reduced clocks.
     bool disable_power_throttling{};
     bool raise_render_thread{};

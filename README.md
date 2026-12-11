@@ -1,15 +1,15 @@
 <div align="center">
 
-<img src=".github/assets/vesta-visuals.png" alt="Vesta Visuals menu" width="100%">
+# PrismCS2
 
-Vesta is a configurable Windows x64 project with combat assistance, a complete
+PrismCS2 is a configurable Windows x64 project with combat assistance, a complete
 visual system, movement tools, grenade lineups, an in-game radar, and a
 sandboxed Lua API. The native client stays external: no injection and no driver.
 
 **A feature-complete external cheat for Counter-Strike 2.**
 
 <p>
-  <a href="https://github.com/Read1dno/vesta/releases/latest"><img src=".github/assets/icon-download.svg" width="16" height="16" alt=""> <strong>Download</strong></a>
+  <a href="https://github.com/Mortozera/vesta/actions/workflows/build.yml"><img src=".github/assets/icon-download.svg" width="16" height="16" alt=""> <strong>Download</strong></a>
   &nbsp;&nbsp;&nbsp;
   <a href="https://read1dno.github.io/vesta/"><img src=".github/assets/icon-website.svg" width="16" height="16" alt=""> <strong>Website</strong></a>
   &nbsp;&nbsp;&nbsp;
@@ -20,22 +20,22 @@ sandboxed Lua API. The native client stays external: no injection and no driver.
 
 ## Quick start
 
-1. Download [`vesta.exe`](https://github.com/Read1dno/vesta/releases/latest).
+1. Download [`PrismCS2.exe`](https://github.com/Mortozera/vesta/actions/workflows/build.yml).
 2. Start Counter-Strike 2.
-3. Run `vesta.exe`.
-4. Press `Insert` to open the menu. Press `End` to close Vesta.
+3. Run `PrismCS2.exe`.
+4. Press `Insert` to open the menu. Press `End` to close PrismCS2.
 
-That is all you need. Profiles are managed from **Misc → Configs**. On a compact
-keyboard, change the menu and exit keys in `%TEMP%\vesta\configs\hotkeys.cfg`, then
-restart Vesta.
+Choose a palette from the **Temas** panel. Profiles are managed from **Utilitarios → Configs**. On a compact
+keyboard, change the menu and exit keys in `%TEMP%\PrismCS2\configs\hotkeys.cfg`, then
+restart PrismCS2.
 
 ## Important
 
 > [!CAUTION]
 > **Lua scripts.** Scripts run in a sandbox without file, process or network
-> access; only the bundled Vesta Web Radar, verified by its SHA-256, runs outside
+> access; only the bundled PrismCS2 Web Radar, verified by its SHA-256, runs outside
 > it. A script can still change your settings and press game keys while CS2 is in
-> focus, so run only scripts you trust. Vetted scripts are published in this repository and on the Vesta website.
+> focus, so run only scripts you trust. Vetted scripts are published in this repository and on the PrismCS2 website.
 
 > [!TIP]
 > **Performance.** An external overlay shares CPU and GPU resources with the
@@ -158,7 +158,7 @@ Open a section only when you need its settings.
   storage, UI controls, drawing, and immutable game snapshots.
 - Read the [API documentation](lua/docs/en/README.md) or browse the
   [script directory](lua/scripts).
-- [Vesta Web Radar](lua/scripts/Vesta%20Web%20Radar.lua) is distributed as one
+- [PrismCS2 Web Radar](lua/scripts/PrismCS2%20Web%20Radar.lua) is distributed as one
   portable Lua file. Its Cloudflare tunnel requires a VPN in Russia.
 
 </details>
@@ -180,7 +180,7 @@ published with signed build provenance. Verify a downloaded executable with
 [GitHub CLI](https://cli.github.com/):
 
 ```powershell
-gh attestation verify .\vesta.exe --repo Read1dno/vesta
+gh attestation verify .\PrismCS2.exe --repo Mortozera/vesta
 ```
 
 <details>
@@ -194,7 +194,7 @@ cmake --preset release
 cmake --build --preset release --parallel
 ```
 
-The executable is written to `build/bin/vesta.exe`. CMake downloads the pinned
+The executable is written to `build/bin/PrismCS2.exe`. CMake downloads the pinned
 third-party dependencies (Dear ImGui, Lua, FreeType, meshoptimizer, LZ4, Zstandard,
 nlohmann/json) unmodified during the first configure; the repository vendors none
 of them.
@@ -208,7 +208,7 @@ of them.
 - Want to submit a change? Read [Contributing](.github/CONTRIBUTING.md).
 - Community discussion lives in the [UnknownCheats thread](https://www.unknowncheats.me/forum/counter-strike-2-a/764247-vesta-external.html).
 
-After a CS2 update, use the latest Vesta build before reporting changed offsets
+After a CS2 update, use the latest PrismCS2 build before reporting changed offsets
 or signatures.
 
 ## License

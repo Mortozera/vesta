@@ -800,7 +800,7 @@ void runtime_t::implementation::script_instance::hook(lua_State* state, lua_Debu
 {
     auto* script = self(state);
     if (script && clock::now() > script->callback_deadline)
-        luaL_error(state, "Vesta Lua callback exceeded its execution budget");
+        luaL_error(state, "PrismCS2 Lua callback exceeded its execution budget");
 }
 
 void runtime_t::implementation::script_instance::set_error(std::string value, const script_state next)
@@ -1004,7 +1004,7 @@ bool runtime_t::implementation::script_instance::create_state()
     if (full_access)
     {
         // Deliberately open only source-code libraries. package.loadlib and C searchers
-        // are removed below: a network/native DLL must never become part of vesta.exe.
+        // are removed below: a network/native DLL must never become part of PrismCS2.exe.
         const luaL_Reg libraries[]{{LUA_GNAME, luaopen_base},          {LUA_LOADLIBNAME, luaopen_package},
                                    {LUA_COLIBNAME, luaopen_coroutine}, {LUA_TABLIBNAME, luaopen_table},
                                    {LUA_IOLIBNAME, luaopen_io},        {LUA_OSLIBNAME, luaopen_os},

@@ -25,7 +25,7 @@ struct resolved_locations
     std::filesystem::path legacy;
     std::uint32_t error{};
 };
-// Resolves the data root %TEMP%\vesta (the owner keeps cache and configuration temporary). The old flat
+// Resolves the data root %TEMP%\PrismCS2 (the owner keeps cache and configuration temporary). The old flat
 // layout in the same directory is imported in place by prepare(). Does not create files/directories.
 [[nodiscard]] resolved_locations resolve_current_user() noexcept;
 

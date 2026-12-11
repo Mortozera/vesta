@@ -7,7 +7,7 @@ namespace platform::windows
 {
 namespace
 {
-constexpr const wchar_t* k_key = L"Software\\Vesta";
+constexpr const wchar_t* k_key = L"Software\\PrismCS2";
 constexpr const wchar_t* k_config_folder = L"ConfigFolder";
 constexpr DWORD k_max_path_chars = 32767;
 } // namespace
@@ -17,12 +17,17 @@ std::optional<std::filesystem::path> read_config_folder() noexcept
     try
     {
         DWORD bytes = 0;
-        if (::RegGetValueW(HKEY_CURRENT_USER, k_key, k_config_folder, RRF_RT_REG_SZ, nullptr, nullptr, &bytes) !=
-                ERROR_SUCCESS ||
-            bytes < sizeof(wchar_t) * 2 || bytes > (k_max_path_chars + 1) * sizeof(wchar_t))
+        const auto* key = k_key;
+        auto result = ::RegGetValueW(HKEY_CURRENT_USER, key, k_config_folder, RRF_RT_REG_SZ, nullptr, nullptr, &bytes);
+        if (result == ERROR_FILE_NOT_FOUND)
+        {
+            key = L"Software\\Vesta";
+            result = ::RegGetValueW(HKEY_CURRENT_USER, key, k_config_folder, RRF_RT_REG_SZ, nullptr, nullptr, &bytes);
+        }
+        if (result != ERROR_SUCCESS || bytes < sizeof(wchar_t) * 2 || bytes > (k_max_path_chars + 1) * sizeof(wchar_t))
             return std::nullopt;
         std::wstring value(bytes / sizeof(wchar_t), L'\0');
-        if (::RegGetValueW(HKEY_CURRENT_USER, k_key, k_config_folder, RRF_RT_REG_SZ, nullptr, value.data(), &bytes) !=
+        if (::RegGetValueW(HKEY_CURRENT_USER, key, k_config_folder, RRF_RT_REG_SZ, nullptr, value.data(), &bytes) !=
             ERROR_SUCCESS)
             return std::nullopt;
         value.resize(::wcsnlen(value.c_str(), value.size()));

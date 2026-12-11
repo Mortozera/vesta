@@ -63,7 +63,7 @@ inline ImVec4 k_border_light{1.0f, 1.0f, 1.0f, 0.12f};
 
 inline constexpr float k_menu_width = 950.0f;
 
-inline constexpr float k_menu_height = 650.0f;
+inline constexpr float k_menu_height = 740.0f;
 
 [[nodiscard]] ImVec4 menu_color(const render::draw::rgba color);
 
@@ -748,7 +748,6 @@ void svg_polyline(ImDrawList* draw, std::span<const ImVec2> points, ImU32 color,
 
 void draw_nav_icon(ImDrawList* draw, int icon, ImVec2 center, ImU32 color);
 
-bool nav_button(const char* label, bool active, int icon, bool locked);
 
 void begin_cards(const char* id);
 

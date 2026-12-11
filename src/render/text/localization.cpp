@@ -97,8 +97,8 @@ const std::unordered_map<std::string_view, const char*>& russian()
         {"Overlay is in compatibility mode and may be hidden in true fullscreen. Set CS2 to Fullscreen Windowed.",
          "Оверлей в режиме совместимости и может быть скрыт в настоящем полноэкранном режиме. Включите в CS2 "
          "«Полноэкранный в окне»."},
-        {"Lua is unavailable: its data folder could not be prepared. Check free disk space, then restart Vesta.",
-         "Lua недоступен: не удалось подготовить его папку данных. Проверьте свободное место и перезапустите Vesta."},
+        {"Lua is unavailable: its data folder could not be prepared. Check free disk space, then restart PrismCS2.",
+         "Lua недоступен: не удалось подготовить его папку данных. Проверьте свободное место и перезапустите PrismCS2."},
         {"The previous session ended unexpectedly. Save a report in Misc > Configs > Diagnostics.",
          "Прошлый сеанс завершился неожиданно. Сохраните отчёт: Разное > Конфиги > Диагностика."},
         {"Keyboard blocking could not start. Auto Stop and the grenade helper may not hold movement keys.",
@@ -107,7 +107,7 @@ const std::unordered_map<std::string_view, const char*>& russian()
         {"Warning", "Предупреждение"},
         {"Notice", "Сообщение"},
         {"Open the menu to close this message.", "Откройте меню, чтобы закрыть это сообщение."},
-        {"Welcome to Vesta", "Добро пожаловать в Vesta"},
+        {"Welcome to PrismCS2", "Добро пожаловать в PrismCS2"},
         {"Step %d of %d", "Шаг %d из %d"},
         {"Choose your language. It applies at once and is saved with your settings.",
          "Выберите язык. Он применяется сразу и сохраняется вместе с настройками."},
@@ -116,16 +116,16 @@ const std::unordered_map<std::string_view, const char*>& russian()
          "Эти клавиши работают в игре. Измените их, если они мешают. Изменения применяются сразу и сохраняются в "
          "hotkeys.cfg."},
         {"Open / close the menu", "Открыть / закрыть меню"},
-        {"Exit Vesta", "Выйти из Vesta"},
+        {"Exit PrismCS2", "Выйти из PrismCS2"},
         {"The two actions need different keys.", "Для двух действий нужны разные клавиши."},
         {"This key cannot be used.", "Эту клавишу нельзя использовать."},
         {"The new keys work now, but hotkeys.cfg could not be saved.",
          "Новые клавиши уже работают, но сохранить hotkeys.cfg не удалось."},
         {"Movement keys are released while the menu is open, so your character does not keep running.",
          "Клавиши движения отпускаются, пока меню открыто, поэтому персонаж не продолжает бежать."},
-        {"Settings, cache and logs live in %TEMP%\\vesta. Cleaning tools may remove it; Vesta then starts with default "
+        {"Settings, cache and logs live in %TEMP%\\PrismCS2. Cleaning tools may remove it; PrismCS2 then starts with default "
          "settings.",
-         "Настройки, кэш и журналы лежат в %TEMP%\\vesta. Программы очистки могут её удалить, тогда Vesta запустится с "
+         "Настройки, кэш и журналы лежат в %TEMP%\\PrismCS2. Программы очистки могут её удалить, тогда PrismCS2 запустится с "
          "настройками по умолчанию."},
         {"Hotkeys", "Горячие клавиши"},
         {"Good to know", "Полезно знать"},
@@ -135,9 +135,9 @@ const std::unordered_map<std::string_view, const char*>& russian()
          "Что-то не так? Разное > Конфиги > Диагностика сохраняет отчёт, который можно приложить к сообщению об "
          "ошибке. Там же можно повторить этот гайд."},
         {"Performance", "Производительность"},
-        {"Vesta is external: it runs next to the game as its own program and uses your computer's resources, mostly "
+        {"PrismCS2 is external: it runs next to the game as its own program and uses your computer's resources, mostly "
          "the CPU, and the GPU for some features.",
-         "Vesta — внешняя (external) программа: она работает рядом с игрой и использует ресурсы компьютера, в первую "
+         "PrismCS2 — внешняя (external) программа: она работает рядом с игрой и использует ресурсы компьютера, в первую "
          "очередь процессор, а для некоторых функций и видеокарту."},
         {"If the game uses all or almost all of your hardware:",
          "Если игра занимает все или почти все ресурсы железа:"},
@@ -603,7 +603,7 @@ const std::unordered_map<std::string_view, const char*>& russian()
         {"GPU Effects", "GPU-эффекты"},
         {"Restart to change GPU effects. The base overlay uses the display adapter; off keeps 2D ESP and the menu, "
          "while chams, no flash, no smoke and bloom are disabled.",
-         "После изменения перезапустите Vesta. Базовый оверлей использует видеокарту; выключение сохраняет 2D ESP и "
+         "После изменения перезапустите PrismCS2. Базовый оверлей использует видеокарту; выключение сохраняет 2D ESP и "
          "меню, но отключает chams, no flash, no smoke и bloom."},
         {"Maximum FPS", "Максимум FPS"},
         {"CPU Priority", "Приоритет CPU"},
@@ -774,9 +774,9 @@ const std::unordered_map<std::string_view, const char*>& russian()
          "Отчёт сохранён на рабочем столе. Приложите его к issue на GitHub."},
         {"Could not save the report.", "Не удалось сохранить отчёт."},
         {"Lua is unavailable: its data folder could not be prepared. Check free disk space and folder permissions, "
-         "then restart Vesta.",
+         "then restart PrismCS2.",
          "Lua недоступен: не удалось подготовить его папку данных. Проверьте свободное место и права на папку, затем "
-         "перезапустите Vesta."},
+         "перезапустите PrismCS2."},
         {"The previous session ended unexpectedly. Save a report and attach it to your GitHub issue.",
          "Прошлый сеанс завершился неожиданно. Сохраните отчёт и приложите его к issue на GitHub."},
         {"File Name", "Имя файла"},

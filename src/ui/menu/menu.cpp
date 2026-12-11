@@ -11,6 +11,7 @@
 #include <features/chams/renderer.hpp>
 #include <render/text/localization.hpp>
 #include <ui/menu/menu.hpp>
+#include <ui/menu/virtual_skin_studio.hpp>
 #include <ui/overlay/input.hpp>
 #include <imgui.h>
 #include <imgui_internal.h>
@@ -170,7 +171,16 @@ void menu_t::draw()
         ImGui::PushStyleColor(ImGuiCol_ScrollbarBg, ImVec4{0, 0, 0, 0});
         ImGui::PushStyleColor(ImGuiCol_ScrollbarGrab, k_border_light);
         ImGui::PushStyleColor(ImGuiCol_ScrollbarGrabHovered, k_text_muted);
-        ImGui::Begin("##vesta_native_menu", nullptr,
+        ImGui::PushStyleColor(ImGuiCol_FrameBg, k_bg_panel);
+        ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, k_bg_card);
+        ImGui::PushStyleColor(ImGuiCol_FrameBgActive, k_bg_card);
+        ImGui::PushStyleColor(ImGuiCol_Button, k_bg_panel);
+        ImGui::PushStyleColor(ImGuiCol_ButtonHovered, k_bg_card);
+        ImGui::PushStyleColor(ImGuiCol_ButtonActive, k_accent);
+        ImGui::PushStyleColor(ImGuiCol_PopupBg, k_bg_popup);
+        ImGui::PushStyleColor(ImGuiCol_CheckMark, k_accent);
+        ImGui::PushStyleColor(ImGuiCol_SliderGrab, k_accent);
+        ImGui::Begin("##prismcs2_native_menu", nullptr,
                      ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoBackground |
                          ImGuiWindowFlags_NoSavedSettings);
 
@@ -184,10 +194,11 @@ void menu_t::draw()
         draw->PopClipRect();
         draw->AddRectFilled(min, max, packed(k_bg_base), 8.0f);
         draw->AddRect(min, max, packed(k_border), 8.0f);
-        draw->AddLine({min.x + 20.0f, min.y + 1.0f}, {max.x - 20.0f, min.y + 1.0f}, IM_COL32(75, 226, 248, 110));
+        draw->AddLine({min.x + 20.0f, min.y + 1.0f}, {max.x - 20.0f, min.y + 1.0f}, packed(k_border_light));
 
         push_menu_font(render::fonts().menu_regular_12);
-        draw_sidebar();
+        draw_navigation();
+        draw_theme_panel();
         draw_content();
         ImGui::PopFont();
 
@@ -196,7 +207,7 @@ void menu_t::draw()
         push_menu_font(render::fonts().menu_regular_12);
         draw_visual_editor();
         ImGui::PopFont();
-        ImGui::PopStyleColor(4);
+        ImGui::PopStyleColor(13);
         ImGui::PopStyleVar(5);
     }
 
@@ -209,91 +220,117 @@ void menu_t::draw()
     scale_menu_draw_lists(transform_origin, menu_scale);
 }
 
-void menu_t::draw_sidebar()
+void menu_t::draw_navigation()
 {
-    ImGui::SetCursorPos({0.0f, 0.0f});
-    ImGui::BeginChild("##sidebar", {240.0f, 650.0f}, false, ImGuiWindowFlags_NoScrollbar);
-    const auto min = ImGui::GetWindowPos();
-    const auto max = ImVec2{min.x + 240.0f, min.y + 650.0f};
+    static constexpr const char* modules[]{"Aimbot", "Recoil", "Triggerbot", "Visuais", "Utilitarios", "Skin Studio"};
+    const auto origin = ImGui::GetWindowPos();
     auto* draw = ImGui::GetWindowDrawList();
+    const ImVec2 header_end{origin.x + k_menu_width, origin.y + 76.0f};
+    draw->AddRectFilled(origin, header_end, packed(k_bg_panel), 8.0f, ImDrawFlags_RoundCornersTop);
+    draw->AddLine({origin.x, header_end.y}, header_end, packed(k_border));
+    draw->AddQuadFilled({origin.x + 24.0f, origin.y + 18.0f}, {origin.x + 43.0f, origin.y + 37.0f},
+                        {origin.x + 24.0f, origin.y + 56.0f}, {origin.x + 5.0f, origin.y + 37.0f}, packed(k_accent));
+    draw->AddQuadFilled({origin.x + 24.0f, origin.y + 29.0f}, {origin.x + 32.0f, origin.y + 37.0f},
+                        {origin.x + 24.0f, origin.y + 45.0f}, {origin.x + 16.0f, origin.y + 37.0f}, packed(k_bg_panel));
+    ImGui::SetCursorPos({54.0f, 23.0f});
+    push_menu_font(render::fonts().menu_brand_30);
+    ImGui::TextUnformatted("PrismCS2");
+    ImGui::PopFont();
 
-    add_vertical_gradient_rounded(draw, min, max, IM_COL32(12, 25, 53, 88), IM_COL32(38, 23, 77, 100), 8.0f,
-                                  ImDrawFlags_RoundCornersLeft);
-    draw->AddLine({max.x - 1.0f, min.y}, {max.x - 1.0f, max.y}, packed(k_border));
-
-    const auto* brand = render::fonts().menu_brand_30;
-    if (brand && brand->im_font)
+    for (int i = 0; i < IM_ARRAYSIZE(modules); ++i)
     {
-        constexpr auto text = std::string_view{"AIMNEXUS"};
-        const auto brand_size = brand->font_size * 0.86f;
-        float width{};
-        for (const auto c : text)
-            width += brand->im_font->CalcTextSizeA(brand_size, FLT_MAX, 0.0f, &c, &c + 1).x;
-        constexpr auto letter_spacing = 1.5f;
-        width += letter_spacing * (text.size() - 1);
-        auto x = min.x + (240.0f - width) * 0.5f;
-        const float cx = min.x + 120.0f;
-        const float cy = min.y + 38.0f;
-        const ImU32 cyan = IM_COL32(75, 226, 248, 255);
-        const ImU32 violet = IM_COL32(130, 100, 255, 255);
-        const ImVec2 emblem[] = {
-            {cx, cy - 16.0f}, {cx + 14.0f, cy - 8.0f}, {cx + 14.0f, cy + 8.0f},
-            {cx, cy + 16.0f}, {cx - 14.0f, cy + 8.0f}, {cx - 14.0f, cy - 8.0f}
-        };
-        draw->AddPolyline(emblem, 6, cyan, ImDrawFlags_Closed, 2.0f);
-        draw->AddLine({cx - 19.0f, cy + 7.0f}, {cx + 19.0f, cy - 7.0f}, violet, 2.0f);
-        draw->AddCircleFilled({cx, cy}, 3.0f, cyan);
-        for (const auto c : text)
-        {
-            draw->AddText(brand->im_font, brand_size, {x, min.y + 65.0f}, cyan, &c,
-                          &c + 1);
-            x += brand->im_font->CalcTextSizeA(brand_size, FLT_MAX, 0.0f, &c, &c + 1).x + letter_spacing;
-        }
-    }
-
-    static constexpr const char* labels[]{"Aimbot", "Recoil", "Wall / Visuals", "Triggerbot", "Misc", "Skin Studio"};
-    ImGui::SetCursorPos({20.0f, 112.0f});
-    for (int i = 0; i < IM_ARRAYSIZE(labels); ++i)
-    {
-        ImGui::SetCursorPosX(20.0f);
+        ImGui::SetCursorPos({236.0f + 115.0f * i, 19.0f});
         const bool active = m_page == i;
-        if (nav_button(labels[i], active, 0, i != 0) && !active)
+        ImGui::PushStyleColor(ImGuiCol_Button, active ? k_bg_card : k_bg_panel);
+        ImGui::PushStyleColor(ImGuiCol_Text, active ? k_text_main : k_text_muted);
+        if (ImGui::Button(modules[i], {106.0f, 36.0f}) && !active)
         {
             m_page = i;
             reset_content_animation();
         }
-        ImGui::Dummy({0.0f, 6.0f});
+        ImGui::PopStyleColor(2);
+        if (m_page == i)
+        {
+            const auto min = ImGui::GetItemRectMin();
+            const auto max = ImGui::GetItemRectMax();
+            draw->AddRectFilled({min.x + 14.0f, max.y + 5.0f}, {max.x - 14.0f, max.y + 8.0f}, packed(k_accent), 1.5f);
+        }
+    }
+}
+
+void menu_t::draw_theme_panel()
+{
+    using palette = config::general_profile::interface_palette;
+    struct theme
+    {
+        const char* name;
+        palette colors;
+    };
+    static constexpr theme themes[]{
+        {"Prism", {}},
+        {"Aurora", {{6, 25, 27, 255}, {11, 41, 40, 255}, {20, 58, 53, 255}, {12, 44, 43, 255},
+                    {77, 244, 163, 255}, {229, 255, 242, 255}, {155, 207, 194, 255}, {72, 232, 212, 105},
+                    {66, 222, 174, 48}}},
+        {"Obsidiana", {{17, 17, 21, 255}, {27, 27, 33, 255}, {39, 39, 48, 255}, {29, 29, 36, 255},
+                       {232, 235, 244, 255}, {245, 246, 250, 255}, {169, 174, 191, 255}, {168, 178, 205, 110},
+                       {152, 162, 182, 45}}},
+        {"Solar", {{33, 16, 18, 255}, {53, 26, 29, 255}, {74, 35, 33, 255}, {55, 26, 28, 255},
+                   {255, 165, 82, 255}, {255, 243, 226, 255}, {224, 169, 147, 255}, {255, 146, 86, 112},
+                   {255, 120, 68, 48}}},
+        {"Glacial", {{12, 25, 47, 255}, {18, 37, 65, 255}, {27, 53, 85, 255}, {20, 40, 70, 255},
+                     {89, 201, 255, 255}, {227, 244, 255, 255}, {157, 193, 222, 255}, {96, 188, 254, 112},
+                     {81, 176, 255, 50}}}
+    };
+
+    ImGui::SetCursorPos({724.0f, 88.0f});
+    ImGui::PushStyleColor(ImGuiCol_ChildBg, k_bg_panel);
+    ImGui::PushStyleColor(ImGuiCol_Border, k_border);
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, {16.0f, 16.0f});
+    if (ImGui::BeginChild("##theme_panel", {210.0f, 636.0f},
+                          ImGuiChildFlags_Borders | ImGuiChildFlags_AlwaysUseWindowPadding))
+    {
+        ImGui::TextUnformatted("Temas");
+        ImGui::Spacing();
+        for (const auto& item : themes)
+        {
+            const auto tint = menu_color(item.colors.accent);
+            ImGui::PushID(item.name);
+            ImGui::ColorButton("##sample", tint, ImGuiColorEditFlags_NoTooltip, {22.0f, 30.0f});
+            ImGui::SameLine();
+            const bool selected = config::general_settings.palette == item.colors;
+            ImGui::PushStyleColor(ImGuiCol_Button, selected ? k_bg_card : k_bg_panel);
+            ImGui::PushStyleColor(ImGuiCol_Text, selected ? tint : k_text_main);
+            if (ImGui::Button(item.name, {144.0f, 30.0f}))
+                config::general_settings.palette = item.colors;
+            ImGui::PopStyleColor(2);
+            ImGui::PopID();
+        }
     }
     ImGui::EndChild();
+    ImGui::PopStyleVar();
+    ImGui::PopStyleColor(2);
 }
 
 void menu_t::draw_content()
 {
-    ImGui::SetCursorPos({240.0f, 0.0f});
+    ImGui::SetCursorPos({8.0f, 82.0f});
     ImGui::BeginChild("##content", {710.0f, 650.0f}, false, ImGuiWindowFlags_NoScrollbar);
     m_content_animation = std::min(1.0f, m_content_animation + ImGui::GetIO().DeltaTime / 0.14f);
-    const auto t = 1.0f - std::pow(1.0f - m_content_animation, 3.0f);
-    ImGui::SetCursorPosY((1.0f - t) * 4.0f);
 
-    if (m_page == 0)
+    switch (m_page)
     {
-        draw_aimbot();
+        case 0: draw_aimbot(); break;
+        case 1: draw_recoil(); break;
+        case 2: draw_triggerbot(); break;
+        case 3: draw_visuals(); break;
+        case 4: draw_misc(); break;
+        case 5:
+            ImGui::SetCursorPos({16.0f, 10.0f});
+            if (ImGui::BeginChild("##virtual_skin_studio", {678.0f, 630.0f}))
+                virtual_skin_studio::draw(k_accent);
+            ImGui::EndChild();
+            break;
     }
-    else
-    {
-        static constexpr const char* options[]{
-            "Controle de recuo global e por grupo de arma",
-            "Wall / ESP, chams, radar, itens e efeitos",
-            "Disparo automatico, atraso, alvo e ativacao",
-            "Movimento, utilitarios, automacoes e scripts",
-            "Inventario virtual, acabamentos, adesivos e previa"
-        };
-        ImGui::SetCursorPos({24.0f, 24.0f});
-        ImGui::TextUnformatted("Aba bloqueada");
-        ImGui::SetCursorPosX(24.0f);
-        ImGui::TextDisabled("%s", options[m_page - 1]);
-    }
-
     ImGui::EndChild();
 }
 } // namespace ui

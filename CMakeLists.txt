@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(vesta VERSION 1.2.3 LANGUAGES C CXX)
+project(PrismCS2 VERSION 1.2.3 LANGUAGES C CXX)
 
 # Lua (compiled as C) reports errors with longjmp through Vesta's C++ API functions. With /EHsc MSVC assumes that
 # extern "C" functions never throw and skips the destructors of those frames, leaving locks held and memory leaked;
@@ -26,7 +26,7 @@ endif()
 set(VESTA_IMGUI_DIR ${imgui_SOURCE_DIR})
 
 if(NOT DEFINED VESTA_OUTPUT_NAME)
-    set(VESTA_OUTPUT_NAME "vesta")
+    set(VESTA_OUTPUT_NAME "PrismCS2")
 endif()
 
 set(CMAKE_CXX_STANDARD 23)
@@ -333,7 +333,7 @@ if(MSVC)
         $<$<CONFIG:Release>:/LTCG;/OPT:REF;/OPT:ICF;/DEBUG:FULL>
         $<$<CONFIG:Release>:/SUBSYSTEM:WINDOWS>
         $<$<CONFIG:Release>:/ENTRY:mainCRTStartup>
-        $<$<CONFIG:Release>:/PDBALTPATH:vesta.pdb>
+        $<$<CONFIG:Release>:/PDBALTPATH:PrismCS2.pdb>
     )
 else()
     target_compile_options(${PROJECT_NAME} PRIVATE

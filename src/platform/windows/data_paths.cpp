@@ -54,7 +54,7 @@ resolved_locations resolve_current_user() noexcept
     resolved_locations result;
     try
     {
-        // Data is temporary by design and lives in %TEMP%\vesta. The TEMP parent may legitimately be
+        // Data is temporary by design and lives in %TEMP%\PrismCS2. The TEMP parent may legitimately be
         // redirected: normalize that system-provided parent, not arbitrary entries in the data itself.
         std::error_code error;
         const auto temporary = std::filesystem::temp_directory_path(error);
@@ -69,7 +69,7 @@ resolved_locations resolve_current_user() noexcept
             result.error = static_cast<std::uint32_t>(error.value());
             return result;
         }
-        result.destination = locations::under(parent / L"vesta");
+        result.destination = locations::under(parent / L"PrismCS2");
     }
     catch (...)
     {

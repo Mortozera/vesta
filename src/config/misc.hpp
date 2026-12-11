@@ -292,6 +292,7 @@ struct general_profile
         foundation::rgba muted_text{154, 174, 205, 255};
         foundation::rgba border{75, 226, 248, 68};
         foundation::rgba hover{72, 185, 219, 38};
+        friend constexpr bool operator==(const interface_palette&, const interface_palette&) = default;
     } palette{};
 
     bool auto_accept{true};

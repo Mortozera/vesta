@@ -23,7 +23,8 @@ public:
 
 private:
     friend struct menu_render_test_access;
-    void draw_sidebar();
+    void draw_navigation();
+    void draw_theme_panel();
     void draw_content();
     void draw_guide();
     void draw_visual_editor();
