@@ -61,7 +61,11 @@ constexpr theme themes[]{
     {"Singularidade", {{20, 9, 19, 255}, {39, 16, 32, 255}, {62, 24, 40, 255}, {31, 11, 26, 255},
                        {255, 132, 156, 255}, {255, 243, 246, 255}, {220, 165, 181, 255}, {251, 114, 146, 113},
                        {255, 109, 146, 51}},
-                      {menu_dock::right, menu_switch::outline, 9.0f, 0.80f, 0.85f, menu_backdrop::singularity}}
+                      {menu_dock::right, menu_switch::outline, 9.0f, 0.80f, 0.85f, menu_backdrop::singularity}},
+    {"Holograma", {{3, 12, 33, 255}, {7, 25, 57, 255}, {10, 38, 77, 255}, {5, 20, 43, 255},
+                    {54, 228, 255, 255}, {222, 248, 255, 255}, {141, 184, 217, 255}, {56, 151, 255, 142},
+                    {56, 217, 255, 63}},
+                   {menu_dock::bottom, menu_switch::diamond, 4.0f, 0.79f, 0.95f, menu_backdrop::hologram}}
 };
 void draw_orbital_ribbons(ImDrawList* draw, ImVec2 center, float width, float height)
 {
@@ -139,6 +143,35 @@ void menu::detail::draw_theme_backdrop(ImDrawList* draw, ImVec2 min, ImVec2 max)
                 draw->AddCircleFilled(light_pos, 2.5f, packed(light), 12);
             }
             break;
+        case menu_backdrop::hologram:
+        {
+            const float horizon = min.y + height * 0.59f;
+            const float phase = std::fmod(time * 0.48f, 1.0f);
+            const ImVec2 focus{center.x, horizon};
+            draw->AddRectFilledMultiColor({min.x, horizon}, max, IM_COL32(22, 98, 212, 0),
+                                          IM_COL32(22, 98, 212, 0), IM_COL32(22, 98, 212, 45),
+                                          IM_COL32(22, 98, 212, 45));
+            for (int i = -8; i <= 8; ++i)
+            {
+                const ImVec2 foot{center.x + i * width / 13.0f, max.y};
+                draw->AddLine(focus, foot, packed(faint), 1.0f);
+            }
+            for (int i = 0; i < 8; ++i)
+            {
+                const float depth = (i + phase) / 8.0f;
+                const float y = std::lerp(horizon, max.y, depth * depth);
+                light.w = 0.08f + depth * 0.19f;
+                draw->AddLine({min.x, y}, {max.x, y}, packed(light), 1.0f);
+            }
+            for (int i = 0; i < 3; ++i)
+            {
+                const float pulse = std::fmod(time * 0.35f + i / 3.0f, 1.0f);
+                light.w = (1.0f - pulse) * 0.32f;
+                const ImVec2 radius{width * (0.17f + pulse * 0.25f), height * (0.044f + pulse * 0.07f)};
+                draw->AddEllipse({center.x, min.y + height * 0.76f}, radius, packed(light), 0.0f, 40, 1.5f);
+            }
+            break;
+        }
         case menu_backdrop::classic:
             break;
     }
@@ -317,6 +350,16 @@ void menu_t::draw()
         draw->PopClipRect();
         draw->AddRectFilled(min, max, packed(k_bg_base), g_menu_appearance.radius);
         draw->AddRect(min, max, packed(k_border), g_menu_appearance.radius);
+        if (g_menu_appearance.backdrop == menu_backdrop::hologram)
+        {
+            constexpr float length = 27.0f;
+            const ImVec2 frame[]{{min.x + 2.0f, min.y + length}, {min.x + 2.0f, min.y + 10.0f},
+                                 {min.x + 10.0f, min.y + 2.0f}, {min.x + length, min.y + 2.0f}};
+            draw->AddPolyline(frame, IM_ARRAYSIZE(frame), packed(k_accent), ImDrawFlags_None, 2.0f);
+            const ImVec2 opposite[]{{max.x - 2.0f, max.y - length}, {max.x - 2.0f, max.y - 10.0f},
+                                    {max.x - 10.0f, max.y - 2.0f}, {max.x - length, max.y - 2.0f}};
+            draw->AddPolyline(opposite, IM_ARRAYSIZE(opposite), packed(k_accent), ImDrawFlags_None, 2.0f);
+        }
         if (g_menu_appearance.backdrop != menu_backdrop::classic)
             draw_theme_backdrop(draw, {min.x + 4.0f, min.y + 53.0f}, {max.x - 4.0f, max.y - 7.0f});
         else if (g_menu_appearance.dock == menu_dock::bottom)
@@ -521,6 +564,16 @@ void menu_t::draw_orbital_appearance()
 
     const float float_y = g_menu_appearance.glow * 6.0f * std::sin(static_cast<float>(ImGui::GetTime()) * 1.6f);
     const ImVec2 gem{center.x, center.y + float_y};
+    if (g_menu_appearance.backdrop == menu_backdrop::hologram)
+    {
+        const ImVec2 pedestal{center.x, center.y + 88.0f};
+        draw->AddEllipseFilled(pedestal, {78.0f, 20.0f}, IM_COL32(5, 24, 54, 220), 0.0f, 40);
+        draw->AddEllipse(pedestal, {78.0f, 20.0f}, packed(k_accent), 0.0f, 40, 1.5f);
+        draw->AddEllipse({pedestal.x, pedestal.y + 8.0f}, {88.0f, 25.0f}, packed(k_border_light), 0.0f, 40, 1.0f);
+        draw->AddRectFilledMultiColor({gem.x - 36.0f, gem.y + 8.0f}, {gem.x + 36.0f, pedestal.y},
+                                      IM_COL32(57, 208, 255, 0), IM_COL32(57, 208, 255, 0),
+                                      IM_COL32(57, 208, 255, 48), IM_COL32(57, 208, 255, 48));
+    }
     const ImVec2 top{gem.x, gem.y - 71.0f};
     const ImVec2 bottom{gem.x, gem.y + 71.0f};
     const ImVec2 left{gem.x - 63.0f, gem.y + 2.0f};

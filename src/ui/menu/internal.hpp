@@ -63,7 +63,7 @@ inline ImVec4 k_border_light{1.0f, 1.0f, 1.0f, 0.12f};
 
 enum class menu_dock { bottom, top, left, right };
 enum class menu_switch { pill, square, diamond, outline };
-enum class menu_backdrop { classic, nebula, hyperdrive, singularity };
+enum class menu_backdrop { classic, nebula, hyperdrive, singularity, hologram };
 struct menu_appearance
 {
     menu_dock dock;
