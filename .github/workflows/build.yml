@@ -2,7 +2,7 @@ name: Build
 
 on:
   push:
-    branches: [main]
+    branches: [aimnexus-futurista]
   pull_request:
   workflow_dispatch:
 
@@ -21,6 +21,6 @@ jobs:
       - name: Upload executable
         uses: actions/upload-artifact@v4
         with:
-          name: vesta-windows-x64
+          name: aimnexus-futurista-windows-x64
           path: build/bin/vesta.exe
           if-no-files-found: error

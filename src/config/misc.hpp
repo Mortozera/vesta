@@ -283,15 +283,15 @@ struct general_profile
     float menu_scale{1.0f};
     struct interface_palette
     {
-        foundation::rgba background{16, 16, 16, 245};
-        foundation::rgba panel{24, 24, 24, 235};
-        foundation::rgba card{32, 32, 32, 230};
-        foundation::rgba popup{20, 20, 20, 250};
-        foundation::rgba accent{245, 158, 11, 255};
-        foundation::rgba text{248, 248, 242, 255};
-        foundation::rgba muted_text{161, 161, 170, 255};
-        foundation::rgba border{245, 158, 11, 45};
-        foundation::rgba hover{245, 158, 11, 25};
+        foundation::rgba background{10, 15, 27, 249};
+        foundation::rgba panel{14, 23, 41, 245};
+        foundation::rgba card{19, 30, 50, 240};
+        foundation::rgba popup{15, 23, 41, 250};
+        foundation::rgba accent{130, 100, 255, 255};
+        foundation::rgba text{236, 247, 255, 255};
+        foundation::rgba muted_text{154, 174, 205, 255};
+        foundation::rgba border{75, 226, 248, 68};
+        foundation::rgba hover{72, 185, 219, 38};
     } palette{};
 
     bool auto_accept{true};

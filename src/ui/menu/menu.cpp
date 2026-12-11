@@ -184,7 +184,7 @@ void menu_t::draw()
         draw->PopClipRect();
         draw->AddRectFilled(min, max, packed(k_bg_base), 8.0f);
         draw->AddRect(min, max, packed(k_border), 8.0f);
-        draw->AddLine({min.x + 20.0f, min.y + 1.0f}, {max.x - 20.0f, min.y + 1.0f}, IM_COL32(255, 255, 255, 20));
+        draw->AddLine({min.x + 20.0f, min.y + 1.0f}, {max.x - 20.0f, min.y + 1.0f}, IM_COL32(75, 226, 248, 110));
 
         push_menu_font(render::fonts().menu_regular_12);
         draw_sidebar();
@@ -217,7 +217,7 @@ void menu_t::draw_sidebar()
     const auto max = ImVec2{min.x + 240.0f, min.y + 650.0f};
     auto* draw = ImGui::GetWindowDrawList();
 
-    add_vertical_gradient_rounded(draw, min, max, IM_COL32(0, 0, 0, 26), IM_COL32(0, 0, 0, 76), 8.0f,
+    add_vertical_gradient_rounded(draw, min, max, IM_COL32(12, 25, 53, 88), IM_COL32(38, 23, 77, 100), 8.0f,
                                   ImDrawFlags_RoundCornersLeft);
     draw->AddLine({max.x - 1.0f, min.y}, {max.x - 1.0f, max.y}, packed(k_border));
 
@@ -234,13 +234,18 @@ void menu_t::draw_sidebar()
         auto x = min.x + (240.0f - width) * 0.5f;
         const float cx = min.x + 120.0f;
         const float cy = min.y + 38.0f;
-        const ImU32 gold = IM_COL32(245, 158, 11, 255);
-        const ImVec2 crown[] = {{cx-18,cy-9},{cx-9,cy-1},{cx,cy-15},{cx+9,cy-1},{cx+18,cy-9},{cx+13,cy+9},{cx-13,cy+9}};
-        draw->AddPolyline(crown, 7, gold, ImDrawFlags_Closed, 2.0f);
-        draw->AddLine({cx-13,cy+13},{cx+13,cy+13},gold,2.0f);
+        const ImU32 cyan = IM_COL32(75, 226, 248, 255);
+        const ImU32 violet = IM_COL32(130, 100, 255, 255);
+        const ImVec2 emblem[] = {
+            {cx, cy - 16.0f}, {cx + 14.0f, cy - 8.0f}, {cx + 14.0f, cy + 8.0f},
+            {cx, cy + 16.0f}, {cx - 14.0f, cy + 8.0f}, {cx - 14.0f, cy - 8.0f}
+        };
+        draw->AddPolyline(emblem, 6, cyan, ImDrawFlags_Closed, 2.0f);
+        draw->AddLine({cx - 19.0f, cy + 7.0f}, {cx + 19.0f, cy - 7.0f}, violet, 2.0f);
+        draw->AddCircleFilled({cx, cy}, 3.0f, cyan);
         for (const auto c : text)
         {
-            draw->AddText(brand->im_font, brand_size, {x, min.y + 65.0f}, IM_COL32(245, 158, 11, 255), &c,
+            draw->AddText(brand->im_font, brand_size, {x, min.y + 65.0f}, cyan, &c,
                           &c + 1);
             x += brand->im_font->CalcTextSizeA(brand_size, FLT_MAX, 0.0f, &c, &c + 1).x + letter_spacing;
         }
