@@ -581,7 +581,7 @@ void card_in_column(const char* id, const char* title, int rows, int column, cal
     card_height = approach(card_height, target_height, 0.40f);
     ImGui::PushStyleColor(ImGuiCol_ChildBg, k_bg_card);
     ImGui::PushStyleColor(ImGuiCol_Border, k_border);
-    ImGui::PushStyleVar(ImGuiStyleVar_ChildRounding, 5.0f);
+    ImGui::PushStyleVar(ImGuiStyleVar_ChildRounding, 9.0f);
     ImGui::PushStyleVar(ImGuiStyleVar_ChildBorderSize, 1.0f);
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, {20.0f, 16.0f});
     ImGui::BeginChild(id, {g_cards_width, card_height}, true,
@@ -590,7 +590,14 @@ void card_in_column(const char* id, const char* title, int rows, int column, cal
     const auto* title_wrapper = render::fonts().menu_semibold_13;
     const auto title_size = title_wrapper && title_wrapper->im_font ? title_wrapper->font_size : ImGui::GetFontSize();
     const auto title_pos = ImGui::GetCursorScreenPos();
-    draw_section_title(ImGui::GetWindowDrawList(), title_pos,
+    auto* draw = ImGui::GetWindowDrawList();
+    const auto heading_end = ImGui::GetWindowPos().x + ImGui::GetWindowContentRegionMax().x;
+    draw->AddRectFilledMultiColor({title_pos.x - 4.0f, title_pos.y - 4.0f},
+                                 {heading_end, title_pos.y + title_size + 2.0f},
+                                 packed(k_bg_panel), packed(k_bg_card), packed(k_bg_card), packed(k_bg_panel));
+    draw->AddRectFilled({title_pos.x - 9.0f, title_pos.y}, {title_pos.x - 6.0f, title_pos.y + title_size},
+                        packed(k_accent), 1.0f);
+    draw_section_title(draw, title_pos,
                        ImGui::GetWindowPos().x + ImGui::GetWindowContentRegionMax().x, render::localization::tr(title));
     ImGui::Dummy({0.0f, title_size});
     ImGui::Dummy({0.0f, 3.0f});

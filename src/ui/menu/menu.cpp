@@ -11,7 +11,6 @@
 #include <features/chams/renderer.hpp>
 #include <render/text/localization.hpp>
 #include <ui/menu/menu.hpp>
-#include <ui/menu/virtual_skin_studio.hpp>
 #include <ui/overlay/input.hpp>
 #include <imgui.h>
 #include <imgui_internal.h>
@@ -222,7 +221,7 @@ void menu_t::draw()
 
 void menu_t::draw_navigation()
 {
-    static constexpr const char* modules[]{"Aimbot", "Recoil", "Triggerbot", "Visuais", "Utilitarios", "Skin Studio"};
+    static constexpr const char* modules[]{"Aimbot", "Recoil", "Triggerbot", "Visuais", "Utilitarios"};
     const auto origin = ImGui::GetWindowPos();
     auto* draw = ImGui::GetWindowDrawList();
     const ImVec2 header_end{origin.x + k_menu_width, origin.y + 76.0f};
@@ -237,13 +236,20 @@ void menu_t::draw_navigation()
     ImGui::TextUnformatted("PrismCS2");
     ImGui::PopFont();
 
-    for (int i = 0; i < IM_ARRAYSIZE(modules); ++i)
+    constexpr float nav_start = 252.0f;
+    constexpr float nav_gap = 8.0f;
+    constexpr auto module_count = IM_ARRAYSIZE(modules);
+    constexpr float module_width = (k_menu_width - nav_start - 20.0f - nav_gap * (module_count - 1)) / module_count;
+    draw->AddRectFilled({origin.x + nav_start - 8.0f, origin.y + 12.0f},
+                        {header_end.x - 12.0f, origin.y + 64.0f}, packed(k_bg_base), 10.0f);
+    ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 7.0f);
+    for (int i = 0; i < module_count; ++i)
     {
-        ImGui::SetCursorPos({236.0f + 115.0f * i, 19.0f});
+        ImGui::SetCursorPos({nav_start + (module_width + nav_gap) * i, 19.0f});
         const bool active = m_page == i;
         ImGui::PushStyleColor(ImGuiCol_Button, active ? k_bg_card : k_bg_panel);
         ImGui::PushStyleColor(ImGuiCol_Text, active ? k_text_main : k_text_muted);
-        if (ImGui::Button(modules[i], {106.0f, 36.0f}) && !active)
+        if (ImGui::Button(modules[i], {module_width, 36.0f}) && !active)
         {
             m_page = i;
             reset_content_animation();
@@ -253,9 +259,11 @@ void menu_t::draw_navigation()
         {
             const auto min = ImGui::GetItemRectMin();
             const auto max = ImGui::GetItemRectMax();
-            draw->AddRectFilled({min.x + 14.0f, max.y + 5.0f}, {max.x - 14.0f, max.y + 8.0f}, packed(k_accent), 1.5f);
+            draw->AddRect(min, max, packed(k_border_light), 7.0f);
+            draw->AddRectFilled({min.x + 15.0f, max.y - 2.0f}, {max.x - 15.0f, max.y}, packed(k_accent), 1.0f);
         }
     }
+    ImGui::PopStyleVar();
 }
 
 void menu_t::draw_theme_panel()
@@ -289,22 +297,40 @@ void menu_t::draw_theme_panel()
     if (ImGui::BeginChild("##theme_panel", {210.0f, 636.0f},
                           ImGuiChildFlags_Borders | ImGuiChildFlags_AlwaysUseWindowPadding))
     {
+        push_menu_font(render::fonts().menu_semibold_13);
         ImGui::TextUnformatted("Temas");
+        ImGui::PopFont();
+        ImGui::Separator();
         ImGui::Spacing();
+        ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 7.0f);
         for (const auto& item : themes)
         {
             const auto tint = menu_color(item.colors.accent);
-            ImGui::PushID(item.name);
-            ImGui::ColorButton("##sample", tint, ImGuiColorEditFlags_NoTooltip, {22.0f, 30.0f});
-            ImGui::SameLine();
             const bool selected = config::general_settings.palette == item.colors;
-            ImGui::PushStyleColor(ImGuiCol_Button, selected ? k_bg_card : k_bg_panel);
+            ImGui::PushID(item.name);
+            ImGui::PushStyleColor(ImGuiCol_Button, selected ? k_bg_card : k_bg_base);
             ImGui::PushStyleColor(ImGuiCol_Text, selected ? tint : k_text_main);
-            if (ImGui::Button(item.name, {144.0f, 30.0f}))
+            ImGui::PushStyleVar(ImGuiStyleVar_ButtonTextAlign, {0.08f, 0.24f});
+            if (ImGui::Button(item.name, {ImGui::GetContentRegionAvail().x, 52.0f}))
                 config::general_settings.palette = item.colors;
+            ImGui::PopStyleVar();
             ImGui::PopStyleColor(2);
+            const auto min = ImGui::GetItemRectMin();
+            const auto max = ImGui::GetItemRectMax();
+            auto* draw = ImGui::GetWindowDrawList();
+            draw->AddRect(min, max, packed(selected ? tint : k_border), 7.0f);
+            const ImVec4 swatches[]{menu_color(item.colors.background), menu_color(item.colors.card), tint,
+                                    menu_color(item.colors.text)};
+            for (int i = 0; i < IM_ARRAYSIZE(swatches); ++i)
+            {
+                const float x = min.x + 12.0f + (max.x - min.x - 24.0f) * i / IM_ARRAYSIZE(swatches);
+                const float width = (max.x - min.x - 24.0f) / IM_ARRAYSIZE(swatches);
+                draw->AddRectFilled({x, max.y - 14.0f}, {x + width - 3.0f, max.y - 7.0f}, packed(swatches[i]), 2.0f);
+            }
             ImGui::PopID();
+            ImGui::Spacing();
         }
+        ImGui::PopStyleVar();
     }
     ImGui::EndChild();
     ImGui::PopStyleVar();
@@ -324,12 +350,6 @@ void menu_t::draw_content()
         case 2: draw_triggerbot(); break;
         case 3: draw_visuals(); break;
         case 4: draw_misc(); break;
-        case 5:
-            ImGui::SetCursorPos({16.0f, 10.0f});
-            if (ImGui::BeginChild("##virtual_skin_studio", {678.0f, 630.0f}))
-                virtual_skin_studio::draw(k_accent);
-            ImGui::EndChild();
-            break;
     }
     ImGui::EndChild();
 }
