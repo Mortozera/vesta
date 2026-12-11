@@ -24,6 +24,34 @@ namespace ui
 {
 using namespace ui::menu::detail;
 
+namespace
+{
+using palette = config::general_profile::interface_palette;
+struct theme
+{
+    const char* name;
+    palette colors;
+};
+constexpr theme themes[]{
+    {"Orbital", {{10, 15, 34, 255}, {19, 28, 55, 255}, {25, 36, 65, 255}, {18, 25, 48, 255},
+                 {255, 172, 105, 255}, {240, 244, 255, 255}, {162, 178, 213, 255}, {255, 153, 99, 105},
+                 {255, 153, 99, 46}}},
+    {"Prism", {}},
+    {"Aurora", {{6, 25, 27, 255}, {11, 41, 40, 255}, {20, 58, 53, 255}, {12, 44, 43, 255},
+                {77, 244, 163, 255}, {229, 255, 242, 255}, {155, 207, 194, 255}, {72, 232, 212, 105},
+                {66, 222, 174, 48}}},
+    {"Obsidiana", {{17, 17, 21, 255}, {27, 27, 33, 255}, {39, 39, 48, 255}, {29, 29, 36, 255},
+                   {232, 235, 244, 255}, {245, 246, 250, 255}, {169, 174, 191, 255}, {168, 178, 205, 110},
+                   {152, 162, 182, 45}}},
+    {"Solar", {{33, 16, 18, 255}, {53, 26, 29, 255}, {74, 35, 33, 255}, {55, 26, 28, 255},
+               {255, 165, 82, 255}, {255, 243, 226, 255}, {224, 169, 147, 255}, {255, 146, 86, 112},
+               {255, 120, 68, 48}}},
+    {"Glacial", {{12, 25, 47, 255}, {18, 37, 65, 255}, {27, 53, 85, 255}, {20, 40, 70, 255},
+                 {89, 201, 255, 255}, {227, 244, 255, 255}, {157, 193, 222, 255}, {96, 188, 254, 112},
+                 {81, 176, 255, 50}}}
+};
+} // namespace
+
 bool menu_t::initialize(HWND hwnd)
 {
     m_hwnd = hwnd;
@@ -249,16 +277,47 @@ void menu_t::draw_navigation()
         const bool active = m_page == i;
         ImGui::PushStyleColor(ImGuiCol_Button, active ? k_bg_card : k_bg_panel);
         ImGui::PushStyleColor(ImGuiCol_Text, active ? k_text_main : k_text_muted);
-        if (ImGui::Button(modules[i], {module_width, 36.0f}) && !active)
+        ImGui::PushStyleVar(ImGuiStyleVar_ButtonTextAlign, {0.5f, 0.92f});
+        if (ImGui::Button(modules[i], {module_width, 42.0f}) && !active)
         {
             m_page = i;
             reset_content_animation();
         }
+        ImGui::PopStyleVar();
         ImGui::PopStyleColor(2);
+        const auto min = ImGui::GetItemRectMin();
+        const auto max = ImGui::GetItemRectMax();
+        const ImVec2 icon{(min.x + max.x) * 0.5f, min.y + 12.0f};
+        const auto tint = packed(m_page == i ? k_accent : k_text_muted);
+        switch (i)
+        {
+            case 0:
+                draw->AddCircle(icon, 6.0f, tint, 24, 1.25f);
+                draw->AddLine({icon.x - 8.0f, icon.y}, {icon.x + 8.0f, icon.y}, tint, 1.25f);
+                draw->AddLine({icon.x, icon.y - 8.0f}, {icon.x, icon.y + 8.0f}, tint, 1.25f);
+                break;
+            case 1:
+                draw->AddLine({icon.x - 7.0f, icon.y + 5.0f}, {icon.x + 6.0f, icon.y - 6.0f}, tint, 1.5f);
+                draw->AddLine({icon.x + 6.0f, icon.y - 6.0f}, {icon.x - 1.0f, icon.y - 6.0f}, tint, 1.5f);
+                draw->AddLine({icon.x + 6.0f, icon.y - 6.0f}, {icon.x + 6.0f, icon.y + 1.0f}, tint, 1.5f);
+                break;
+            case 2:
+                draw->AddQuadFilled({icon.x + 3.0f, icon.y - 8.0f}, {icon.x - 6.0f, icon.y + 1.0f},
+                                    {icon.x + 5.0f, icon.y - 1.0f}, {icon.x - 2.0f, icon.y + 8.0f}, tint);
+                break;
+            case 3:
+                draw->AddEllipse(icon, {9.0f, 5.0f}, tint, 0.0f, 24, 1.25f);
+                draw->AddCircleFilled(icon, 2.5f, tint);
+                break;
+            case 4:
+                for (const auto cell : {ImVec2{-7.0f, -7.0f}, ImVec2{1.0f, -7.0f},
+                                        ImVec2{-7.0f, 1.0f}, ImVec2{1.0f, 1.0f}})
+                    draw->AddRect({icon.x + cell.x, icon.y + cell.y},
+                                  {icon.x + cell.x + 5.0f, icon.y + cell.y + 5.0f}, tint);
+                break;
+        }
         if (m_page == i)
         {
-            const auto min = ImGui::GetItemRectMin();
-            const auto max = ImGui::GetItemRectMax();
             draw->AddRect(min, max, packed(k_border_light), 7.0f);
             draw->AddRectFilled({min.x + 15.0f, max.y - 2.0f}, {max.x - 15.0f, max.y}, packed(k_accent), 1.0f);
         }
@@ -268,31 +327,6 @@ void menu_t::draw_navigation()
 
 void menu_t::draw_theme_panel()
 {
-    using palette = config::general_profile::interface_palette;
-    struct theme
-    {
-        const char* name;
-        palette colors;
-    };
-    static constexpr theme themes[]{
-        {"Orbital", {{10, 15, 34, 255}, {19, 28, 55, 255}, {25, 36, 65, 255}, {18, 25, 48, 255},
-                     {255, 172, 105, 255}, {240, 244, 255, 255}, {162, 178, 213, 255}, {255, 153, 99, 105},
-                     {255, 153, 99, 46}}},
-        {"Prism", {}},
-        {"Aurora", {{6, 25, 27, 255}, {11, 41, 40, 255}, {20, 58, 53, 255}, {12, 44, 43, 255},
-                    {77, 244, 163, 255}, {229, 255, 242, 255}, {155, 207, 194, 255}, {72, 232, 212, 105},
-                    {66, 222, 174, 48}}},
-        {"Obsidiana", {{17, 17, 21, 255}, {27, 27, 33, 255}, {39, 39, 48, 255}, {29, 29, 36, 255},
-                       {232, 235, 244, 255}, {245, 246, 250, 255}, {169, 174, 191, 255}, {168, 178, 205, 110},
-                       {152, 162, 182, 45}}},
-        {"Solar", {{33, 16, 18, 255}, {53, 26, 29, 255}, {74, 35, 33, 255}, {55, 26, 28, 255},
-                   {255, 165, 82, 255}, {255, 243, 226, 255}, {224, 169, 147, 255}, {255, 146, 86, 112},
-                   {255, 120, 68, 48}}},
-        {"Glacial", {{12, 25, 47, 255}, {18, 37, 65, 255}, {27, 53, 85, 255}, {20, 40, 70, 255},
-                     {89, 201, 255, 255}, {227, 244, 255, 255}, {157, 193, 222, 255}, {96, 188, 254, 112},
-                     {81, 176, 255, 50}}}
-    };
-
     ImGui::SetCursorPos({16.0f, 708.0f});
     ImGui::PushStyleColor(ImGuiCol_ChildBg, k_bg_panel);
     ImGui::PushStyleColor(ImGuiCol_Border, k_border);
@@ -341,10 +375,135 @@ void menu_t::draw_theme_panel()
     ImGui::PopStyleColor(2);
 }
 
+void menu_t::draw_orbital_appearance()
+{
+    ImGui::SetCursorPos({16.0f, 54.0f});
+    ImGui::BeginChild("##orbital_appearance", {312.0f, 650.0f}, ImGuiChildFlags_None,
+                      ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoBackground);
+    const auto origin = ImGui::GetWindowPos();
+    auto* draw = ImGui::GetWindowDrawList();
+    const ImVec2 center{origin.x + 156.0f, origin.y + 292.0f};
+    draw->AddRectFilled(origin, {origin.x + 312.0f, origin.y + 650.0f}, packed(k_bg_panel), 15.0f);
+    draw->AddRect(origin, {origin.x + 312.0f, origin.y + 650.0f}, packed(k_border), 15.0f);
+    draw->AddCircleFilled(center, 122.0f, packed(mix(k_bg_panel, k_bg_card, 0.7f)), 64);
+    draw->AddCircle(center, 140.0f, packed(k_border), 64);
+    draw->AddCircle(center, 120.0f, packed(k_border_light), 64, 1.5f);
+    draw->AddCircle(center, 86.0f, packed(k_border), 64);
+
+    const ImVec2 top{center.x, center.y - 71.0f};
+    const ImVec2 bottom{center.x, center.y + 71.0f};
+    const ImVec2 left{center.x - 63.0f, center.y + 2.0f};
+    const ImVec2 right{center.x + 63.0f, center.y + 2.0f};
+    draw->AddTriangleFilled(top, left, center, IM_COL32(142, 95, 245, 255));
+    draw->AddTriangleFilled(top, center, right, IM_COL32(97, 186, 254, 255));
+    draw->AddTriangleFilled(left, bottom, center, IM_COL32(83, 54, 176, 255));
+    draw->AddTriangleFilled(center, bottom, right, IM_COL32(80, 130, 221, 255));
+    draw->AddLine(top, bottom, IM_COL32(213, 223, 255, 225), 1.0f);
+    draw->AddLine(left, right, IM_COL32(213, 223, 255, 155), 1.0f);
+    draw->AddLine(top, left, IM_COL32(231, 211, 255, 220), 1.0f);
+    draw->AddLine(top, right, IM_COL32(231, 211, 255, 220), 1.0f);
+
+    constexpr auto count = IM_ARRAYSIZE(themes);
+    for (int i = 0; i < count; ++i)
+    {
+        const auto& item = themes[i];
+        const auto angle = (-0.5f + 2.0f * i / count) * std::numbers::pi_v<float>;
+        const ImVec2 node{center.x + 120.0f * std::cos(angle), center.y + 120.0f * std::sin(angle)};
+        ImGui::PushID(item.name);
+        ImGui::SetCursorScreenPos({node.x - 21.0f, node.y - 21.0f});
+        if (ImGui::InvisibleButton("##orbital_theme", {42.0f, 42.0f}))
+            config::general_settings.palette = item.colors;
+        const auto tint = packed(menu_color(item.colors.accent));
+        const bool active = config::general_settings.palette == item.colors;
+        const bool hovered = ImGui::IsItemHovered();
+        draw->AddCircleFilled(node, 20.0f, packed(hovered ? k_bg_card : k_bg_base), 32);
+        draw->AddCircle(node, 20.0f, active || hovered ? tint : packed(k_border_light), 32, active ? 2.0f : 1.0f);
+        draw->AddCircleFilled(node, active ? 7.0f : 5.0f, tint, 20);
+        const auto width = ImGui::CalcTextSize(item.name).x;
+        draw->AddText({node.x - width * 0.5f, node.y + 25.0f}, packed(k_text_main), item.name);
+        if (hovered)
+            ImGui::SetTooltip("%s", item.name);
+        ImGui::PopID();
+    }
+    constexpr auto heading = "Aparência";
+    draw->AddText({center.x - ImGui::CalcTextSize(heading).x * 0.5f, center.y + 174.0f},
+                  packed(k_text_main), heading);
+    ImGui::EndChild();
+}
+
+void menu_t::draw_visual_quick_controls()
+{
+    ImGui::SetCursorPos({340.0f, 54.0f});
+    ImGui::PushStyleColor(ImGuiCol_ChildBg, k_bg_panel);
+    ImGui::PushStyleColor(ImGuiCol_Border, k_border);
+    ImGui::PushStyleVar(ImGuiStyleVar_ChildRounding, 15.0f);
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, {16.0f, 16.0f});
+    if (ImGui::BeginChild("##visual_quick_controls", {372.0f, 650.0f},
+                          ImGuiChildFlags_Borders | ImGuiChildFlags_AlwaysUseWindowPadding))
+    {
+        push_menu_font(render::fonts().menu_semibold_13);
+        ImGui::TextUnformatted("Visuais");
+        ImGui::PopFont();
+        ImGui::TextDisabled("Configure os elementos da prévia.");
+        ImGui::Spacing();
+        auto& player = config::visual_settings.m_player;
+        struct quick_control { const char* label; const char* description; bool& enabled; };
+        const quick_control controls[]{
+            {"Caixa", "Contorno em volta do jogador", player.m_box.enabled},
+            {"Esqueleto", "Linhas entre as articulações", player.m_skeleton.enabled},
+            {"Vida", "Barra com o estado de vida", player.m_health_bar.enabled},
+            {"Nome", "Identificação do jogador", player.m_name.enabled},
+            {"Chams", "Acabamento colorido do modelo", config::visual_settings.m_chams.enabled},
+            {"Colete", "Barra do nível de proteção", player.m_armor_bar.enabled},
+        };
+        for (const auto& control : controls)
+        {
+            ImGui::PushID(control.label);
+            if (ImGui::InvisibleButton("##quick_switch", {ImGui::GetContentRegionAvail().x, 60.0f}))
+                control.enabled = !control.enabled;
+            const auto min = ImGui::GetItemRectMin();
+            const auto max = ImGui::GetItemRectMax();
+            auto* draw = ImGui::GetWindowDrawList();
+            draw->AddRectFilled(min, max, packed(ImGui::IsItemHovered() ? k_bg_card : k_bg_base), 9.0f);
+            draw->AddRect(min, max, packed(k_border), 9.0f);
+            draw->AddText({min.x + 14.0f, min.y + 11.0f}, packed(k_text_main), control.label);
+            draw->AddText({min.x + 14.0f, min.y + 33.0f}, packed(k_text_muted), control.description);
+            const ImVec2 track_min{max.x - 60.0f, min.y + 19.0f};
+            const ImVec2 track_max{max.x - 15.0f, min.y + 41.0f};
+            draw->AddRectFilled(track_min, track_max, packed(control.enabled ? k_accent : k_bg_card), 11.0f);
+            draw->AddCircleFilled({control.enabled ? track_max.x - 11.0f : track_min.x + 11.0f, min.y + 30.0f},
+                                  8.0f, packed(k_text_main), 20);
+            ImGui::PopID();
+            ImGui::Spacing();
+        }
+        ImGui::Spacing();
+        if (ImGui::Button("Ajustes avançados", {ImGui::GetContentRegionAvail().x, 34.0f}))
+            m_visual_advanced = true;
+    }
+    ImGui::EndChild();
+    ImGui::PopStyleVar(2);
+    ImGui::PopStyleColor(2);
+}
+
 void menu_t::draw_content()
 {
-    ImGui::SetCursorPos({8.0f, 54.0f});
-    ImGui::BeginChild("##content", {710.0f, 650.0f}, false, ImGuiWindowFlags_NoScrollbar);
+    if (m_page == 3 && !m_visual_advanced)
+    {
+        draw_orbital_appearance();
+        draw_visual_quick_controls();
+        return;
+    }
+
+    const bool advanced = m_page == 3;
+    if (advanced)
+    {
+        ImGui::SetCursorPos({24.0f, 56.0f});
+        if (ImGui::Button("Voltar à Visão Orbital"))
+            m_visual_advanced = false;
+    }
+    ImGui::SetCursorPos({8.0f, advanced ? 82.0f : 54.0f});
+    ImGui::BeginChild("##content", {710.0f, advanced ? 622.0f : 650.0f}, false,
+                      advanced ? ImGuiWindowFlags_None : ImGuiWindowFlags_NoScrollbar);
     m_content_animation = std::min(1.0f, m_content_animation + ImGui::GetIO().DeltaTime / 0.14f);
 
     switch (m_page)

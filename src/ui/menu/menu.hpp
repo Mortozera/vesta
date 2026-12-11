@@ -26,6 +26,8 @@ private:
     void draw_navigation();
     void draw_theme_panel();
     void draw_content();
+    void draw_orbital_appearance();
+    void draw_visual_quick_controls();
     void draw_guide();
     void draw_visual_editor();
     void begin_combat_page(bool triggerbot);
@@ -44,6 +46,7 @@ private:
     int m_page{};
     int m_weapon_group{-1};
     int m_visual_group{};
+    bool m_visual_advanced{};
     int m_misc_group{};
     float m_content_animation{1.0f};
     float m_visual_editor_animation{};
