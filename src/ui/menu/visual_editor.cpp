@@ -834,6 +834,7 @@ void menu_t::draw_visual_editor()
 
     draw->PushClipRect(stage.min + ImVec2{1.0f, 1.0f}, stage.max - ImVec2{1.0f, 1.0f}, true);
     draw->AddRectFilled(stage.min, stage.max, packed(k_bg_panel), 16.0f);
+    draw_theme_backdrop(draw, stage.min + ImVec2{3.0f, 3.0f}, stage.max - ImVec2{3.0f, 3.0f});
     const auto base = stage.point({0.5f, 0.83f});
     draw->AddEllipseFilled({base.x, base.y + 8.0f}, {119.0f, 29.0f}, packed(k_bg_base), 0.0f, 48);
     draw->AddEllipseFilled(base, {109.0f, 22.0f}, packed(k_bg_card), 0.0f, 48);

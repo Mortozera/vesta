@@ -63,6 +63,7 @@ inline ImVec4 k_border_light{1.0f, 1.0f, 1.0f, 0.12f};
 
 enum class menu_dock { bottom, top, left, right };
 enum class menu_switch { pill, square, diamond, outline };
+enum class menu_backdrop { classic, nebula, hyperdrive, singularity };
 struct menu_appearance
 {
     menu_dock dock;
@@ -70,7 +71,10 @@ struct menu_appearance
     float radius;
     float opacity;
     float glow;
+    menu_backdrop backdrop{menu_backdrop::classic};
 };
+
+void draw_theme_backdrop(ImDrawList* draw, ImVec2 min, ImVec2 max);
 inline menu_appearance g_menu_appearance{menu_dock::bottom, menu_switch::pill, 12.0f, 1.0f, 0.65f};
 
 [[nodiscard]] inline float menu_body_x()

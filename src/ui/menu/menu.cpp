@@ -49,7 +49,19 @@ constexpr theme themes[]{
                {255, 120, 68, 48}}, {menu_dock::right, menu_switch::diamond, 2.0f, 0.98f, 0.72f}},
     {"Glacial", {{12, 25, 47, 255}, {18, 37, 65, 255}, {27, 53, 85, 255}, {20, 40, 70, 255},
                  {89, 201, 255, 255}, {227, 244, 255, 255}, {157, 193, 222, 255}, {96, 188, 254, 112},
-                 {81, 176, 255, 50}}, {menu_dock::top, menu_switch::outline, 11.0f, 0.68f, 0.45f}}
+                 {81, 176, 255, 50}}, {menu_dock::top, menu_switch::outline, 11.0f, 0.68f, 0.45f}},
+    {"Nebulosa", {{12, 9, 32, 255}, {24, 16, 55, 255}, {36, 24, 75, 255}, {22, 13, 46, 255},
+                   {207, 128, 255, 255}, {251, 243, 255, 255}, {190, 166, 220, 255}, {178, 122, 255, 110},
+                   {228, 121, 255, 52}},
+                  {menu_dock::bottom, menu_switch::pill, 17.0f, 0.73f, 0.92f, menu_backdrop::nebula}},
+    {"Hipervelocidade", {{4, 16, 30, 255}, {8, 31, 51, 255}, {13, 46, 66, 255}, {8, 24, 38, 255},
+                         {58, 241, 255, 255}, {231, 252, 255, 255}, {134, 192, 213, 255}, {59, 219, 246, 116},
+                         {74, 221, 250, 50}},
+                        {menu_dock::top, menu_switch::diamond, 4.0f, 0.78f, 0.92f, menu_backdrop::hyperdrive}},
+    {"Singularidade", {{20, 9, 19, 255}, {39, 16, 32, 255}, {62, 24, 40, 255}, {31, 11, 26, 255},
+                       {255, 132, 156, 255}, {255, 243, 246, 255}, {220, 165, 181, 255}, {251, 114, 146, 113},
+                       {255, 109, 146, 51}},
+                      {menu_dock::right, menu_switch::outline, 9.0f, 0.80f, 0.85f, menu_backdrop::singularity}}
 };
 void draw_orbital_ribbons(ImDrawList* draw, ImVec2 center, float width, float height)
 {
@@ -69,6 +81,69 @@ void draw_orbital_ribbons(ImDrawList* draw, ImVec2 center, float width, float he
     }
 }
 } // namespace
+
+void menu::detail::draw_theme_backdrop(ImDrawList* draw, ImVec2 min, ImVec2 max)
+{
+    const auto kind = g_menu_appearance.backdrop;
+    if (kind == menu_backdrop::classic)
+        return;
+
+    const float time = static_cast<float>(ImGui::GetTime());
+    const float width = max.x - min.x;
+    const float height = max.y - min.y;
+    const ImVec2 center{min.x + width * 0.52f, min.y + height * 0.53f};
+    auto faint = k_accent;
+    faint.w = 0.10f;
+    auto light = k_accent;
+    light.w = 0.48f;
+    draw->PushClipRect(min, max, true);
+
+    switch (kind)
+    {
+        case menu_backdrop::nebula:
+            draw_orbital_ribbons(draw, center, width * 0.63f, height * 0.64f);
+            for (int i = 0; i < 18; ++i)
+            {
+                const float x = static_cast<float>((i * 37 + 13) % 101) / 101.0f;
+                const float y = static_cast<float>((i * 61 + 19) % 103) / 103.0f;
+                light.w = 0.20f + 0.22f * (0.5f + 0.5f * std::sin(time * 1.8f + i));
+                draw->AddCircleFilled({min.x + x * width, min.y + y * height}, i % 3 == 0 ? 2.0f : 1.1f,
+                                      packed(light), 10);
+            }
+            break;
+        case menu_backdrop::hyperdrive:
+            for (int i = 0; i < 21; ++i)
+            {
+                const float angle = i * 2.3999632f;
+                const float p = std::fmod(time * (0.24f + (i % 3) * 0.055f) + i * 0.173f, 1.0f);
+                const ImVec2 direction{std::cos(angle) * width * 0.7f, std::sin(angle) * height * 0.7f};
+                const ImVec2 a{center.x + direction.x * p * p, center.y + direction.y * p * p};
+                const ImVec2 b{a.x + direction.x * p * 0.15f, a.y + direction.y * p * 0.15f};
+                light.w = 0.12f + p * 0.42f;
+                draw->AddLine(a, b, packed(faint), 4.0f);
+                draw->AddLine(a, b, packed(light), 1.25f);
+            }
+            break;
+        case menu_backdrop::singularity:
+            for (int i = 0; i < 4; ++i)
+            {
+                const float rotation = 0.28f * i + 0.12f * std::sin(time * 0.5f);
+                const ImVec2 radius{width * (0.23f + i * 0.07f), height * (0.12f + i * 0.06f)};
+                draw->AddEllipse(center, radius, packed(faint), rotation, 48, 2.0f);
+                const auto angle = time * (0.5f + i * 0.1f) + i * 1.2f;
+                const float x = radius.x * std::cos(angle);
+                const float y = radius.y * std::sin(angle);
+                const ImVec2 light_pos{center.x + x * std::cos(rotation) - y * std::sin(rotation),
+                                       center.y + x * std::sin(rotation) + y * std::cos(rotation)};
+                draw->AddCircleFilled(light_pos, 7.0f, packed(faint), 16);
+                draw->AddCircleFilled(light_pos, 2.5f, packed(light), 12);
+            }
+            break;
+        case menu_backdrop::classic:
+            break;
+    }
+    draw->PopClipRect();
+}
 
 bool menu_t::initialize(HWND hwnd)
 {
@@ -242,7 +317,9 @@ void menu_t::draw()
         draw->PopClipRect();
         draw->AddRectFilled(min, max, packed(k_bg_base), g_menu_appearance.radius);
         draw->AddRect(min, max, packed(k_border), g_menu_appearance.radius);
-        if (g_menu_appearance.dock == menu_dock::bottom)
+        if (g_menu_appearance.backdrop != menu_backdrop::classic)
+            draw_theme_backdrop(draw, {min.x + 4.0f, min.y + 53.0f}, {max.x - 4.0f, max.y - 7.0f});
+        else if (g_menu_appearance.dock == menu_dock::bottom)
         {
             draw->PushClipRect({min.x + 4.0f, min.y + 53.0f}, {max.x - 4.0f, max.y - 7.0f}, true);
             draw_orbital_ribbons(draw, {min.x + k_menu_width * 0.52f, min.y + k_menu_height * 0.34f},
@@ -437,7 +514,9 @@ void menu_t::draw_orbital_appearance()
     draw->AddCircle(center, 140.0f, packed(k_border), 64);
     draw->AddCircle(center, 120.0f, packed(k_border_light), 64, 1.5f);
     draw->AddCircle(center, 86.0f, packed(k_border), 64);
-    if (g_menu_appearance.glow > 0.0f)
+    if (g_menu_appearance.backdrop != menu_backdrop::classic)
+        draw_theme_backdrop(draw, {origin.x + 6.0f, origin.y + 8.0f}, {origin.x + 322.0f, origin.y + 642.0f});
+    else if (g_menu_appearance.glow > 0.0f)
         draw_orbital_ribbons(draw, center, 154.0f, 250.0f);
 
     const float float_y = g_menu_appearance.glow * 6.0f * std::sin(static_cast<float>(ImGui::GetTime()) * 1.6f);
