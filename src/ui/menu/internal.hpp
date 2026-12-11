@@ -75,6 +75,7 @@ struct menu_appearance
 };
 
 void draw_theme_backdrop(ImDrawList* draw, ImVec2 min, ImVec2 max);
+void draw_theme_frame(ImDrawList* draw, ImVec2 min, ImVec2 max, bool highlighted);
 inline menu_appearance g_menu_appearance{menu_dock::bottom, menu_switch::pill, 12.0f, 1.0f, 0.65f};
 
 [[nodiscard]] inline float menu_body_x()

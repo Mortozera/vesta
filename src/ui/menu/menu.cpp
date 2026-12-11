@@ -34,38 +34,22 @@ struct theme
     menu_appearance appearance;
 };
 constexpr theme themes[]{
-    {"Orbital", {{10, 15, 34, 255}, {19, 28, 55, 255}, {25, 36, 65, 255}, {18, 25, 48, 255},
-                 {255, 172, 105, 255}, {240, 244, 255, 255}, {162, 178, 213, 255}, {255, 153, 99, 105},
-                 {255, 153, 99, 46}}, {menu_dock::bottom, menu_switch::pill, 15.0f, 0.96f, 0.65f}},
-    {"Prism", {}, {menu_dock::left, menu_switch::diamond, 3.0f, 0.86f, 1.0f}},
-    {"Aurora", {{6, 25, 27, 255}, {11, 41, 40, 255}, {20, 58, 53, 255}, {12, 44, 43, 255},
-                {77, 244, 163, 255}, {229, 255, 242, 255}, {155, 207, 194, 255}, {72, 232, 212, 105},
-                {66, 222, 174, 48}}, {menu_dock::top, menu_switch::pill, 19.0f, 0.73f, 0.8f}},
-    {"Obsidiana", {{17, 17, 21, 255}, {27, 27, 33, 255}, {39, 39, 48, 255}, {29, 29, 36, 255},
-                   {232, 235, 244, 255}, {245, 246, 250, 255}, {169, 174, 191, 255}, {168, 178, 205, 110},
-                   {152, 162, 182, 45}}, {menu_dock::left, menu_switch::square, 3.0f, 1.0f, 0.0f}},
-    {"Solar", {{33, 16, 18, 255}, {53, 26, 29, 255}, {74, 35, 33, 255}, {55, 26, 28, 255},
-               {255, 165, 82, 255}, {255, 243, 226, 255}, {224, 169, 147, 255}, {255, 146, 86, 112},
-               {255, 120, 68, 48}}, {menu_dock::right, menu_switch::diamond, 2.0f, 0.98f, 0.72f}},
-    {"Glacial", {{12, 25, 47, 255}, {18, 37, 65, 255}, {27, 53, 85, 255}, {20, 40, 70, 255},
-                 {89, 201, 255, 255}, {227, 244, 255, 255}, {157, 193, 222, 255}, {96, 188, 254, 112},
-                 {81, 176, 255, 50}}, {menu_dock::top, menu_switch::outline, 11.0f, 0.68f, 0.45f}},
-    {"Nebulosa", {{12, 9, 32, 255}, {24, 16, 55, 255}, {36, 24, 75, 255}, {22, 13, 46, 255},
-                   {207, 128, 255, 255}, {251, 243, 255, 255}, {190, 166, 220, 255}, {178, 122, 255, 110},
-                   {228, 121, 255, 52}},
-                  {menu_dock::bottom, menu_switch::pill, 17.0f, 0.73f, 0.92f, menu_backdrop::nebula}},
-    {"Hipervelocidade", {{4, 16, 30, 255}, {8, 31, 51, 255}, {13, 46, 66, 255}, {8, 24, 38, 255},
-                         {58, 241, 255, 255}, {231, 252, 255, 255}, {134, 192, 213, 255}, {59, 219, 246, 116},
-                         {74, 221, 250, 50}},
-                        {menu_dock::top, menu_switch::diamond, 4.0f, 0.78f, 0.92f, menu_backdrop::hyperdrive}},
-    {"Singularidade", {{20, 9, 19, 255}, {39, 16, 32, 255}, {62, 24, 40, 255}, {31, 11, 26, 255},
-                       {255, 132, 156, 255}, {255, 243, 246, 255}, {220, 165, 181, 255}, {251, 114, 146, 113},
-                       {255, 109, 146, 51}},
-                      {menu_dock::right, menu_switch::outline, 9.0f, 0.80f, 0.85f, menu_backdrop::singularity}},
     {"Holograma", {{3, 12, 33, 255}, {7, 25, 57, 255}, {10, 38, 77, 255}, {5, 20, 43, 255},
                     {54, 228, 255, 255}, {222, 248, 255, 255}, {141, 184, 217, 255}, {56, 151, 255, 142},
                     {56, 217, 255, 63}},
-                   {menu_dock::bottom, menu_switch::diamond, 4.0f, 0.79f, 0.95f, menu_backdrop::hologram}}
+                   {menu_dock::bottom, menu_switch::outline, 4.0f, 0.79f, 0.95f, menu_backdrop::hologram}},
+    {"Cidade Neon", {{15, 7, 32, 255}, {30, 15, 58, 255}, {43, 20, 76, 255}, {23, 10, 44, 255},
+                     {225, 118, 255, 255}, {250, 239, 255, 255}, {199, 163, 229, 255}, {164, 104, 254, 128},
+                     {223, 111, 255, 61}},
+                    {menu_dock::left, menu_switch::pill, 19.0f, 0.74f, 0.98f, menu_backdrop::nebula}},
+    {"Terminal", {{22, 6, 16, 255}, {42, 11, 26, 255}, {61, 16, 34, 255}, {29, 7, 21, 255},
+                   {255, 76, 132, 255}, {255, 235, 242, 255}, {223, 156, 176, 255}, {255, 74, 127, 126},
+                   {255, 76, 132, 48}},
+                  {menu_dock::top, menu_switch::diamond, 2.0f, 0.86f, 0.86f, menu_backdrop::singularity}},
+    {"Zona Industrial", {{20, 22, 12, 255}, {35, 39, 22, 255}, {48, 52, 26, 255}, {23, 24, 15, 255},
+                          {242, 242, 69, 255}, {251, 252, 232, 255}, {197, 203, 149, 255},
+                          {228, 234, 72, 128}, {246, 243, 52, 52}},
+                         {menu_dock::right, menu_switch::square, 1.0f, 0.90f, 0.57f, menu_backdrop::hyperdrive}}
 };
 void draw_orbital_ribbons(ImDrawList* draw, ImVec2 center, float width, float height)
 {
@@ -486,7 +470,7 @@ void menu_t::draw_navigation()
         }
         if (m_page == i)
         {
-            draw->AddRect(min, max, packed(k_border_light), g_menu_appearance.radius);
+            draw_theme_frame(draw, min, max, true);
             draw->AddRectFilled({min.x + 15.0f, max.y - 2.0f}, {max.x - 15.0f, max.y}, packed(k_accent), 1.0f);
         }
     }
@@ -523,7 +507,7 @@ void menu_t::draw_theme_panel()
             const auto min = ImGui::GetItemRectMin();
             const auto max = ImGui::GetItemRectMax();
             auto* draw = ImGui::GetWindowDrawList();
-            draw->AddRect(min, max, packed(selected ? tint : k_border), 7.0f);
+            draw_theme_frame(draw, min, max, selected || ImGui::IsItemHovered());
             const ImVec4 swatches[]{menu_color(item.colors.background), menu_color(item.colors.card), tint,
                                     menu_color(item.colors.text)};
             for (int i = 0; i < IM_ARRAYSIZE(swatches); ++i)
@@ -650,8 +634,7 @@ void menu_t::draw_visual_quick_controls()
             auto* draw = ImGui::GetWindowDrawList();
             const bool hovered = ImGui::IsItemHovered();
             draw->AddRectFilled(min, max, packed(hovered ? k_bg_card : k_bg_base), g_menu_appearance.radius);
-            draw->AddRect(min, max, packed(hovered && g_menu_appearance.glow > 0.0f ? k_accent : k_border),
-                          g_menu_appearance.radius);
+            draw_theme_frame(draw, min, max, hovered);
             draw->AddText({min.x + 14.0f, min.y + 11.0f}, packed(k_text_main), control.label);
             draw->AddText({min.x + 14.0f, min.y + 33.0f}, packed(k_text_muted), control.description);
             const ImVec2 track_min{max.x - 60.0f, min.y + 19.0f};

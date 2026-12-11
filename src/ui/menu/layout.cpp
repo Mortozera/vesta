@@ -647,10 +647,47 @@ bool tab_button(const char* label, bool active)
     }
     const auto idle = mix(k_bg_panel, k_bg_card, hover_t);
     draw->AddRectFilled(min, max, packed(mix(idle, k_bg_card, active_t)), g_menu_appearance.radius);
-    draw->AddRect(min, max, packed(mix(k_border, k_accent, active_t)), g_menu_appearance.radius);
+    draw_theme_frame(draw, min, max, active_t > 0.5f || hover_t > 0.5f);
     draw->AddText({min.x + 16.0f, min.y + (size.y - text_size.y) * 0.5f},
                   packed(mix(k_text_muted, ImVec4{1, 1, 1, 1}, std::max(hover_t, active_t))), text);
     return clicked;
+}
+
+void draw_theme_frame(ImDrawList* draw, ImVec2 min, ImVec2 max, bool highlighted)
+{
+    const auto kind = g_menu_appearance.backdrop;
+    const auto color = packed(highlighted ? k_accent : k_border_light);
+    switch (kind)
+    {
+        case menu_backdrop::hologram:
+        case menu_backdrop::singularity:
+        {
+            const float cut = kind == menu_backdrop::hologram ? 7.0f : 12.0f;
+            const ImVec2 outline[]{{min.x + cut, min.y}, {max.x - cut, min.y}, {max.x, min.y + cut},
+                                   {max.x, max.y - cut}, {max.x - cut, max.y}, {min.x + cut, max.y},
+                                   {min.x, max.y - cut}, {min.x, min.y + cut}};
+            draw->AddPolyline(outline, IM_ARRAYSIZE(outline), color, ImDrawFlags_Closed, highlighted ? 1.5f : 1.0f);
+            if (kind == menu_backdrop::singularity && highlighted)
+                draw->AddLine({min.x + cut, max.y - 4.0f}, {min.x + cut + 38.0f, max.y - 4.0f}, color, 2.0f);
+            break;
+        }
+        case menu_backdrop::hyperdrive:
+            draw->AddRect(min, max, color, 1.0f);
+            for (int i = 0; i < 4; ++i)
+            {
+                const float x = max.x - 32.0f + i * 6.0f;
+                draw->AddLine({x, min.y + 5.0f}, {x + 5.0f, min.y}, color, 2.0f);
+            }
+            break;
+        case menu_backdrop::nebula:
+            draw->AddRect(min, max, color, g_menu_appearance.radius, 0, highlighted ? 1.5f : 1.0f);
+            if (highlighted)
+                soft_shadow(draw, min, max, g_menu_appearance.radius, {0.0f, 0.0f}, 9.0f, k_accent, 0.24f);
+            break;
+        case menu_backdrop::classic:
+            draw->AddRect(min, max, color, g_menu_appearance.radius);
+            break;
+    }
 }
 
 void begin_cards(const char* id)

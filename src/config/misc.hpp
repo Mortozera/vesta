@@ -293,9 +293,9 @@ struct general_profile
         foundation::rgba border{75, 226, 248, 68};
         foundation::rgba hover{72, 185, 219, 38};
         friend constexpr bool operator==(const interface_palette&, const interface_palette&) = default;
-    } palette{{10, 15, 34, 255}, {19, 28, 55, 255}, {25, 36, 65, 255}, {18, 25, 48, 255},
-              {255, 172, 105, 255}, {240, 244, 255, 255}, {162, 178, 213, 255}, {255, 153, 99, 105},
-              {255, 153, 99, 46}};
+    } palette{{3, 12, 33, 255}, {7, 25, 57, 255}, {10, 38, 77, 255}, {5, 20, 43, 255},
+              {54, 228, 255, 255}, {222, 248, 255, 255}, {141, 184, 217, 255}, {56, 151, 255, 142},
+              {56, 217, 255, 63}};
 
     bool auto_accept{true};
     bool obs_bypass{false};
