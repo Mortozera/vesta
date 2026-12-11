@@ -61,7 +61,36 @@ inline ImVec4 k_border{1.0f, 1.0f, 1.0f, 0.06f};
 
 inline ImVec4 k_border_light{1.0f, 1.0f, 1.0f, 0.12f};
 
-inline constexpr float k_menu_width = 1060.0f;
+enum class menu_dock { bottom, top, left, right };
+enum class menu_switch { pill, square, diamond, outline };
+struct menu_appearance
+{
+    menu_dock dock;
+    menu_switch control;
+    float radius;
+    float opacity;
+    float glow;
+};
+inline menu_appearance g_menu_appearance{menu_dock::bottom, menu_switch::pill, 12.0f, 1.0f, 0.65f};
+
+[[nodiscard]] inline float menu_body_x()
+{
+    switch (g_menu_appearance.dock)
+    {
+        case menu_dock::left: return 108.0f;
+        case menu_dock::right: return 0.0f;
+        default: return 54.0f;
+    }
+}
+
+[[nodiscard]] inline float menu_body_y()
+{
+    return g_menu_appearance.dock == menu_dock::top ? 110.0f : 54.0f;
+}
+
+void draw_theme_switch(ImDrawList* draw, ImVec2 min, ImVec2 max, float position, float hover);
+
+inline constexpr float k_menu_width = 1168.0f;
 
 inline constexpr float k_menu_height = 835.0f;
 

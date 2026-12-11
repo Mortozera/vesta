@@ -32,6 +32,10 @@ void synchronize_menu_palette()
     k_bg_panel = menu_color(palette.panel);
     k_bg_card = menu_color(palette.card);
     k_bg_popup = menu_color(palette.popup);
+    k_bg_base.w *= g_menu_appearance.opacity;
+    k_bg_panel.w *= g_menu_appearance.opacity;
+    k_bg_card.w *= g_menu_appearance.opacity;
+    k_bg_popup.w *= g_menu_appearance.opacity;
     k_bg_hover = menu_color(palette.hover);
     k_accent = menu_color(palette.accent);
     k_text_main = menu_color(palette.text);
@@ -581,7 +585,7 @@ void card_in_column(const char* id, const char* title, int rows, int column, cal
     card_height = approach(card_height, target_height, 0.40f);
     ImGui::PushStyleColor(ImGuiCol_ChildBg, k_bg_card);
     ImGui::PushStyleColor(ImGuiCol_Border, k_border);
-    ImGui::PushStyleVar(ImGuiStyleVar_ChildRounding, 9.0f);
+    ImGui::PushStyleVar(ImGuiStyleVar_ChildRounding, g_menu_appearance.radius);
     ImGui::PushStyleVar(ImGuiStyleVar_ChildBorderSize, 1.0f);
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, {20.0f, 16.0f});
     ImGui::BeginChild(id, {g_cards_width, card_height}, true,
@@ -591,6 +595,13 @@ void card_in_column(const char* id, const char* title, int rows, int column, cal
     const auto title_size = title_wrapper && title_wrapper->im_font ? title_wrapper->font_size : ImGui::GetFontSize();
     const auto title_pos = ImGui::GetCursorScreenPos();
     auto* draw = ImGui::GetWindowDrawList();
+    const auto card_end = ImVec2{card_min.x + g_cards_width, card_min.y + card_height};
+    if (ImGui::IsWindowHovered(ImGuiHoveredFlags_ChildWindows) && g_menu_appearance.glow > 0.0f)
+    {
+        auto edge = k_accent;
+        edge.w *= g_menu_appearance.glow;
+        draw->AddLine({title_pos.x, title_pos.y - 5.0f}, {card_end.x - 14.0f, title_pos.y - 5.0f}, packed(edge), 2.0f);
+    }
     const auto heading_end = ImGui::GetWindowPos().x + ImGui::GetWindowContentRegionMax().x;
     draw->AddRectFilledMultiColor({title_pos.x - 4.0f, title_pos.y - 4.0f},
                                  {heading_end, title_pos.y + title_size + 2.0f},
@@ -635,8 +646,8 @@ bool tab_button(const char* label, bool active)
                     active_t * 0.55f);
     }
     const auto idle = mix(k_bg_panel, k_bg_card, hover_t);
-    draw->AddRectFilled(min, max, packed(mix(idle, k_bg_card, active_t)), 5.0f);
-    draw->AddRect(min, max, packed(mix(k_border, k_accent, active_t)), 5.0f);
+    draw->AddRectFilled(min, max, packed(mix(idle, k_bg_card, active_t)), g_menu_appearance.radius);
+    draw->AddRect(min, max, packed(mix(k_border, k_accent, active_t)), g_menu_appearance.radius);
     draw->AddText({min.x + 16.0f, min.y + (size.y - text_size.y) * 0.5f},
                   packed(mix(k_text_muted, ImVec4{1, 1, 1, 1}, std::max(hover_t, active_t))), text);
     return clicked;

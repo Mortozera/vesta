@@ -31,24 +31,25 @@ struct theme
 {
     const char* name;
     palette colors;
+    menu_appearance appearance;
 };
 constexpr theme themes[]{
     {"Orbital", {{10, 15, 34, 255}, {19, 28, 55, 255}, {25, 36, 65, 255}, {18, 25, 48, 255},
                  {255, 172, 105, 255}, {240, 244, 255, 255}, {162, 178, 213, 255}, {255, 153, 99, 105},
-                 {255, 153, 99, 46}}},
-    {"Prism", {}},
+                 {255, 153, 99, 46}}, {menu_dock::bottom, menu_switch::pill, 15.0f, 0.96f, 0.65f}},
+    {"Prism", {}, {menu_dock::left, menu_switch::diamond, 3.0f, 0.86f, 1.0f}},
     {"Aurora", {{6, 25, 27, 255}, {11, 41, 40, 255}, {20, 58, 53, 255}, {12, 44, 43, 255},
                 {77, 244, 163, 255}, {229, 255, 242, 255}, {155, 207, 194, 255}, {72, 232, 212, 105},
-                {66, 222, 174, 48}}},
+                {66, 222, 174, 48}}, {menu_dock::top, menu_switch::pill, 19.0f, 0.73f, 0.8f}},
     {"Obsidiana", {{17, 17, 21, 255}, {27, 27, 33, 255}, {39, 39, 48, 255}, {29, 29, 36, 255},
                    {232, 235, 244, 255}, {245, 246, 250, 255}, {169, 174, 191, 255}, {168, 178, 205, 110},
-                   {152, 162, 182, 45}}},
+                   {152, 162, 182, 45}}, {menu_dock::left, menu_switch::square, 3.0f, 1.0f, 0.0f}},
     {"Solar", {{33, 16, 18, 255}, {53, 26, 29, 255}, {74, 35, 33, 255}, {55, 26, 28, 255},
                {255, 165, 82, 255}, {255, 243, 226, 255}, {224, 169, 147, 255}, {255, 146, 86, 112},
-               {255, 120, 68, 48}}},
+               {255, 120, 68, 48}}, {menu_dock::right, menu_switch::diamond, 2.0f, 0.98f, 0.72f}},
     {"Glacial", {{12, 25, 47, 255}, {18, 37, 65, 255}, {27, 53, 85, 255}, {20, 40, 70, 255},
                  {89, 201, 255, 255}, {227, 244, 255, 255}, {157, 193, 222, 255}, {96, 188, 254, 112},
-                 {81, 176, 255, 50}}}
+                 {81, 176, 255, 50}}, {menu_dock::top, menu_switch::outline, 11.0f, 0.68f, 0.45f}}
 };
 } // namespace
 
@@ -178,6 +179,9 @@ void menu_t::draw()
     {
         return;
     }
+    const auto& colors = config::general_settings.palette;
+    const auto* selected_theme = std::ranges::find(themes, colors, &theme::colors);
+    g_menu_appearance = (selected_theme == std::ranges::end(themes) ? themes[0] : *selected_theme).appearance;
     synchronize_menu_palette();
 
     const auto display = ImGui::GetIO().DisplaySize;
@@ -190,7 +194,7 @@ void menu_t::draw()
         ImGui::SetNextWindowPos(initial_position, ImGuiCond_FirstUseEver);
         ImGui::SetNextWindowSize({k_menu_width, k_menu_height}, ImGuiCond_Always);
         ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, {0.0f, 0.0f});
-        ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.0f);
+        ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, g_menu_appearance.radius);
         ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
         ImGui::PushStyleVar(ImGuiStyleVar_ScrollbarSize, 4.0f);
         ImGui::PushStyleVar(ImGuiStyleVar_ScrollbarRounding, 10.0f);
@@ -219,8 +223,8 @@ void menu_t::draw()
         draw->PushClipRectFullScreen();
         soft_shadow(draw, min, max, 8.0f, {0.0f, 14.0f}, 34.0f, {0, 0, 0, 1}, 1.0f);
         draw->PopClipRect();
-        draw->AddRectFilled(min, max, packed(k_bg_base), 8.0f);
-        draw->AddRect(min, max, packed(k_border), 8.0f);
+        draw->AddRectFilled(min, max, packed(k_bg_base), g_menu_appearance.radius);
+        draw->AddRect(min, max, packed(k_border), g_menu_appearance.radius);
         draw->AddLine({min.x + 20.0f, min.y + 1.0f}, {max.x - 20.0f, min.y + 1.0f}, packed(k_border_light));
 
         push_menu_font(render::fonts().menu_regular_12);
@@ -263,22 +267,29 @@ void menu_t::draw_navigation()
     ImGui::TextUnformatted("PrismCS2");
     ImGui::PopFont();
 
-    constexpr float nav_start = 24.0f;
-    constexpr float dock_top = 780.0f;
+    const auto dock = g_menu_appearance.dock;
+    const bool vertical = dock == menu_dock::left || dock == menu_dock::right;
+    const float nav_start = dock == menu_dock::left ? 16.0f : dock == menu_dock::right ? 1058.0f : 24.0f;
+    const float dock_top = vertical ? 122.0f : dock == menu_dock::top ? 60.0f : 780.0f;
     constexpr float nav_gap = 8.0f;
+    constexpr float button_height = 42.0f;
     constexpr auto module_count = IM_ARRAYSIZE(modules);
-    constexpr float module_width = (k_menu_width - nav_start - 20.0f - nav_gap * (module_count - 1)) / module_count;
-    draw->AddRectFilled({origin.x + nav_start - 8.0f, origin.y + dock_top - 6.0f},
-                        {header_end.x - 12.0f, origin.y + dock_top + 45.0f}, packed(k_bg_base), 10.0f);
-    ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 7.0f);
+    const float module_width = vertical ? 94.0f :
+        (k_menu_width - nav_start - 20.0f - nav_gap * (module_count - 1)) / module_count;
+    const auto dock_right = vertical ? origin.x + nav_start + module_width + 6.0f : header_end.x - 12.0f;
+    const auto dock_bottom = dock_top + (vertical ? module_count * (button_height + nav_gap) : 45.0f);
+    draw->AddRectFilled({origin.x + nav_start - 6.0f, origin.y + dock_top - 6.0f},
+                        {dock_right, origin.y + dock_bottom}, packed(k_bg_base), g_menu_appearance.radius);
+    ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, g_menu_appearance.radius);
     for (int i = 0; i < module_count; ++i)
     {
-        ImGui::SetCursorPos({nav_start + (module_width + nav_gap) * i, dock_top});
+        ImGui::SetCursorPos({nav_start + (vertical ? 0.0f : (module_width + nav_gap) * i),
+                             dock_top + (vertical ? (button_height + nav_gap) * i : 0.0f)});
         const bool active = m_page == i;
         ImGui::PushStyleColor(ImGuiCol_Button, active ? k_bg_card : k_bg_panel);
         ImGui::PushStyleColor(ImGuiCol_Text, active ? k_text_main : k_text_muted);
         ImGui::PushStyleVar(ImGuiStyleVar_ButtonTextAlign, {0.5f, 0.92f});
-        if (ImGui::Button(modules[i], {module_width, 42.0f}) && !active)
+        if (ImGui::Button(modules[i], {module_width, button_height}) && !active)
         {
             m_page = i;
             reset_content_animation();
@@ -287,6 +298,8 @@ void menu_t::draw_navigation()
         ImGui::PopStyleColor(2);
         const auto min = ImGui::GetItemRectMin();
         const auto max = ImGui::GetItemRectMax();
+        if (ImGui::IsItemHovered() && g_menu_appearance.glow > 0.0f)
+            draw->AddRect(min, max, packed(k_accent), g_menu_appearance.radius, 0, 1.5f);
         const ImVec2 icon{(min.x + max.x) * 0.5f, min.y + 12.0f};
         const auto tint = packed(m_page == i ? k_accent : k_text_muted);
         switch (i)
@@ -318,7 +331,7 @@ void menu_t::draw_navigation()
         }
         if (m_page == i)
         {
-            draw->AddRect(min, max, packed(k_border_light), 7.0f);
+            draw->AddRect(min, max, packed(k_border_light), g_menu_appearance.radius);
             draw->AddRectFilled({min.x + 15.0f, max.y - 2.0f}, {max.x - 15.0f, max.y}, packed(k_accent), 1.0f);
         }
     }
@@ -327,7 +340,7 @@ void menu_t::draw_navigation()
 
 void menu_t::draw_theme_panel()
 {
-    ImGui::SetCursorPos({16.0f, 708.0f});
+    ImGui::SetCursorPos({16.0f, g_menu_appearance.dock == menu_dock::top ? 766.0f : 708.0f});
     ImGui::PushStyleColor(ImGuiCol_ChildBg, k_bg_panel);
     ImGui::PushStyleColor(ImGuiCol_Border, k_border);
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, {14.0f, 8.0f});
@@ -339,7 +352,7 @@ void menu_t::draw_theme_panel()
         ImGui::PopFont();
         ImGui::SameLine(0.0f, 22.0f);
         const auto chip_width = (ImGui::GetContentRegionAvail().x - 8.0f * (IM_ARRAYSIZE(themes) - 1)) / IM_ARRAYSIZE(themes);
-        ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 7.0f);
+        ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, g_menu_appearance.radius);
         for (const auto& item : themes)
         {
             const auto tint = menu_color(item.colors.accent);
@@ -377,14 +390,14 @@ void menu_t::draw_theme_panel()
 
 void menu_t::draw_orbital_appearance()
 {
-    ImGui::SetCursorPos({16.0f, 54.0f});
+    ImGui::SetCursorPos({16.0f + menu_body_x(), menu_body_y()});
     ImGui::BeginChild("##orbital_appearance", {312.0f, 650.0f}, ImGuiChildFlags_None,
                       ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoBackground);
     const auto origin = ImGui::GetWindowPos();
     auto* draw = ImGui::GetWindowDrawList();
     const ImVec2 center{origin.x + 156.0f, origin.y + 292.0f};
-    draw->AddRectFilled(origin, {origin.x + 312.0f, origin.y + 650.0f}, packed(k_bg_panel), 15.0f);
-    draw->AddRect(origin, {origin.x + 312.0f, origin.y + 650.0f}, packed(k_border), 15.0f);
+    draw->AddRectFilled(origin, {origin.x + 312.0f, origin.y + 650.0f}, packed(k_bg_panel), g_menu_appearance.radius);
+    draw->AddRect(origin, {origin.x + 312.0f, origin.y + 650.0f}, packed(k_border), g_menu_appearance.radius);
     draw->AddCircleFilled(center, 122.0f, packed(mix(k_bg_panel, k_bg_card, 0.7f)), 64);
     draw->AddCircle(center, 140.0f, packed(k_border), 64);
     draw->AddCircle(center, 120.0f, packed(k_border_light), 64, 1.5f);
@@ -433,10 +446,10 @@ void menu_t::draw_orbital_appearance()
 
 void menu_t::draw_visual_quick_controls()
 {
-    ImGui::SetCursorPos({340.0f, 54.0f});
+    ImGui::SetCursorPos({340.0f + menu_body_x(), menu_body_y()});
     ImGui::PushStyleColor(ImGuiCol_ChildBg, k_bg_panel);
     ImGui::PushStyleColor(ImGuiCol_Border, k_border);
-    ImGui::PushStyleVar(ImGuiStyleVar_ChildRounding, 15.0f);
+    ImGui::PushStyleVar(ImGuiStyleVar_ChildRounding, g_menu_appearance.radius);
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, {16.0f, 16.0f});
     if (ImGui::BeginChild("##visual_quick_controls", {372.0f, 650.0f},
                           ImGuiChildFlags_Borders | ImGuiChildFlags_AlwaysUseWindowPadding))
@@ -464,15 +477,15 @@ void menu_t::draw_visual_quick_controls()
             const auto min = ImGui::GetItemRectMin();
             const auto max = ImGui::GetItemRectMax();
             auto* draw = ImGui::GetWindowDrawList();
-            draw->AddRectFilled(min, max, packed(ImGui::IsItemHovered() ? k_bg_card : k_bg_base), 9.0f);
-            draw->AddRect(min, max, packed(k_border), 9.0f);
+            const bool hovered = ImGui::IsItemHovered();
+            draw->AddRectFilled(min, max, packed(hovered ? k_bg_card : k_bg_base), g_menu_appearance.radius);
+            draw->AddRect(min, max, packed(hovered && g_menu_appearance.glow > 0.0f ? k_accent : k_border),
+                          g_menu_appearance.radius);
             draw->AddText({min.x + 14.0f, min.y + 11.0f}, packed(k_text_main), control.label);
             draw->AddText({min.x + 14.0f, min.y + 33.0f}, packed(k_text_muted), control.description);
             const ImVec2 track_min{max.x - 60.0f, min.y + 19.0f};
             const ImVec2 track_max{max.x - 15.0f, min.y + 41.0f};
-            draw->AddRectFilled(track_min, track_max, packed(control.enabled ? k_accent : k_bg_card), 11.0f);
-            draw->AddCircleFilled({control.enabled ? track_max.x - 11.0f : track_min.x + 11.0f, min.y + 30.0f},
-                                  8.0f, packed(k_text_main), 20);
+            draw_theme_switch(draw, track_min, track_max, control.enabled ? 1.0f : 0.0f, hovered ? 1.0f : 0.0f);
             ImGui::PopID();
             ImGui::Spacing();
         }
@@ -497,11 +510,11 @@ void menu_t::draw_content()
     const bool advanced = m_page == 3;
     if (advanced)
     {
-        ImGui::SetCursorPos({24.0f, 56.0f});
+        ImGui::SetCursorPos({24.0f + menu_body_x(), menu_body_y() + 2.0f});
         if (ImGui::Button("Voltar à Visão Orbital"))
             m_visual_advanced = false;
     }
-    ImGui::SetCursorPos({8.0f, advanced ? 82.0f : 54.0f});
+    ImGui::SetCursorPos({8.0f + menu_body_x(), menu_body_y() + (advanced ? 28.0f : 0.0f)});
     ImGui::BeginChild("##content", {710.0f, advanced ? 622.0f : 650.0f}, false,
                       advanced ? ImGuiWindowFlags_None : ImGuiWindowFlags_NoScrollbar);
     m_content_animation = std::min(1.0f, m_content_animation + ImGui::GetIO().DeltaTime / 0.14f);

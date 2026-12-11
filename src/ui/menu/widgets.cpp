@@ -51,22 +51,44 @@ void toggle_control(bool& value)
     const auto hover = animate_state(g_hover_animations, id, hovered, 0.16f);
     const auto position = std::clamp(animation.position, 0.0f, 1.0f);
     auto* draw = ImGui::GetWindowDrawList();
-    const auto off_track = mix(ImVec4{38.0f / 255.0f, 38.0f / 255.0f, 48.0f / 255.0f, 0.88f},
-                               ImVec4{50.0f / 255.0f, 50.0f / 255.0f, 62.0f / 255.0f, 0.96f}, hover);
-    auto track = mix(off_track, k_accent, position);
-    track.w *= reveal;
+    draw_theme_switch(draw, min, max, position, hover);
+}
 
-    draw->AddRectFilled(min, max, packed(track), 12.0f);
+void draw_theme_switch(ImDrawList* draw, ImVec2 min, ImVec2 max, const float position, const float hover)
+{
+    const auto shape = g_menu_appearance.control;
+    const auto height = max.y - min.y;
+    const auto width = max.x - min.x;
+    const auto corner = shape == menu_switch::pill ? height * 0.5f : shape == menu_switch::outline ? 5.0f : 2.0f;
+    const auto tint = mix(k_bg_card, k_accent, position);
+    const auto stroke = mix(k_border, k_accent, std::max(position, hover * g_menu_appearance.glow));
+    if (hover > 0.0f && g_menu_appearance.glow > 0.0f)
+        soft_shadow(draw, min, max, corner, {0.0f, 0.0f}, 7.0f, k_accent, hover * g_menu_appearance.glow);
+    if (shape == menu_switch::diamond)
+    {
+        const auto cut = std::min(6.0f, width * 0.15f);
+        const ImVec2 points[]{{min.x + cut, min.y}, {max.x, min.y}, {max.x, max.y - cut},
+                              {max.x - cut, max.y}, {min.x, max.y}, {min.x, min.y + cut}};
+        draw->AddConvexPolyFilled(points, IM_ARRAYSIZE(points), packed(tint));
+        draw->AddPolyline(points, IM_ARRAYSIZE(points), packed(stroke), ImDrawFlags_Closed, 1.0f);
+    }
+    else
+    {
+        draw->AddRectFilled(min, max, packed(shape == menu_switch::outline ? k_bg_base : tint), corner);
+        draw->AddRect(min, max, packed(stroke), corner);
+    }
 
-    const auto knob_target_x = raw_min.x + 12.0f + 22.0f * position;
-    const auto knob_center = ImVec2{center.x + (knob_target_x - center.x) * reveal, center.y};
-    const auto motion = std::min(std::abs(animation.velocity) * 0.018f, 0.16f);
-    const auto knob_radius = (9.0f + hover * 0.35f) * reveal;
-    draw->AddCircleFilled(knob_center + ImVec2{0.0f, 1.5f}, knob_radius + 1.0f,
-                          IM_COL32(0, 0, 0, static_cast<int>(55.0f * reveal)), 28);
-    draw->AddEllipseFilled(knob_center, {knob_radius * (1.0f + motion), knob_radius * (1.0f - motion * 0.45f)},
-                           IM_COL32(250, 250, 252, static_cast<int>(255.0f * reveal)), 0.0f, 28);
-    draw->AddCircle(knob_center, knob_radius, IM_COL32(255, 255, 255, static_cast<int>(110.0f * reveal)), 28, 1.0f);
+    const auto inset = std::min(height * 0.5f, width * 0.5f);
+    const ImVec2 center{std::lerp(min.x + inset, max.x - inset, position), (min.y + max.y) * 0.5f};
+    const auto size = std::min(height * 0.32f, width * 0.3f);
+    const auto knob = packed(shape == menu_switch::outline && position > 0.5f ? k_accent : k_text_main);
+    if (shape == menu_switch::diamond)
+        draw->AddQuadFilled({center.x, center.y - size}, {center.x + size, center.y},
+                            {center.x, center.y + size}, {center.x - size, center.y}, knob);
+    else if (shape == menu_switch::square)
+        draw->AddRectFilled({center.x - size, center.y - size}, {center.x + size, center.y + size}, knob, 2.0f);
+    else
+        draw->AddCircleFilled(center, size, knob, 20);
 }
 
 void toggle_row(const char* label, bool& value)

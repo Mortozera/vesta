@@ -157,8 +157,8 @@ void draw_panel_frame(ImDrawList* draw, const ImVec2 panel_min, const ImVec2 pan
     draw->PushClipRectFullScreen();
     soft_shadow(draw, panel_min, panel_max, 20.0f, {0.0f, 14.0f}, 30.0f, {0, 0, 0, 1}, reveal * 0.85f);
     draw->PopClipRect();
-    draw->AddRectFilled(panel_min, panel_max, packed(k_bg_base), 20.0f);
-    draw->AddRect(panel_min, panel_max, packed(k_border), 20.0f);
+    draw->AddRectFilled(panel_min, panel_max, packed(k_bg_base), g_menu_appearance.radius);
+    draw->AddRect(panel_min, panel_max, packed(k_border), g_menu_appearance.radius);
     draw->AddLine({panel_min.x + 20.0f, panel_min.y + 1.0f}, {panel_max.x - 20.0f, panel_min.y + 1.0f},
                   IM_COL32(255, 255, 255, 20));
     draw_section_title(draw, panel_min + ImVec2{20.0f, 20.0f}, panel_max.x - 20.0f,
@@ -799,7 +799,7 @@ void orbit_model(bool& orbiting, const preview_stage& stage)
 
 void menu_t::draw_visual_editor()
 {
-    ImGui::SetCursorPos({724.0f, 54.0f});
+    ImGui::SetCursorPos({724.0f + menu_body_x(), menu_body_y()});
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, {0.0f, 0.0f});
     ImGui::BeginChild("##esp_visual_editor", k_panel_size, ImGuiChildFlags_None,
                       ImGuiWindowFlags_NoBackground | ImGuiWindowFlags_NoScrollbar);
