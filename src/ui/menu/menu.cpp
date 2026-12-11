@@ -246,13 +246,13 @@ void menu_t::draw_sidebar()
         }
     }
 
-    static constexpr const char* labels[]{"Recoil", "Aimbot", "Triggerbot", "Wall / Visuals", "Misc", "Skin Studio"};
+    static constexpr const char* labels[]{"Wall / Visuals", "Recoil", "Aimbot", "Triggerbot", "Misc", "Skin Studio"};
     ImGui::SetCursorPos({20.0f, 112.0f});
     for (int i = 0; i < IM_ARRAYSIZE(labels); ++i)
     {
         ImGui::SetCursorPosX(20.0f);
         const bool active = m_page == i;
-        if (nav_button(labels[i], active, i == 0 ? 0 : i - 1, i != 0) && !active)
+        if (nav_button(labels[i], active, 2, i != 0) && !active)
         {
             m_page = i;
             reset_content_animation();
@@ -272,14 +272,14 @@ void menu_t::draw_content()
 
     if (m_page == 0)
     {
-        draw_recoil();
+        draw_visuals();
     }
     else
     {
         static constexpr const char* options[]{
+            "Controle de recuo global e por grupo de arma",
             "Mira automatica, ativacao, campo de visao e penetracao",
             "Disparo automatico, atraso, alvo e ativacao",
-            "Wall / ESP, chams, radar, itens e granadas",
             "Movimento, utilitarios, automacoes e scripts",
             "Inventario virtual, acabamentos, adesivos e previa"
         };
