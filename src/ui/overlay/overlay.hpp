@@ -223,6 +223,6 @@ private:
     window_tracker m_window_tracker{};
     input_router m_input_router{};
 
-    static constexpr const wchar_t* k_class_name{L"vesta.overlay"};
+    static constexpr const wchar_t* k_class_name{L"PrismCS2.overlay"};
 };
 } // namespace ui
