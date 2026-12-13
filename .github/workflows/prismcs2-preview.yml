@@ -1,0 +1,40 @@
+name: Build PrismCS2 1.0 Preview for Windows
+
+on:
+  push:
+    branches:
+      - prismcs2-1.0-preview
+    paths:
+      - 'package.json'
+      - 'package-lock.json'
+      - 'main.cjs'
+      - 'showcase/**'
+      - '.github/workflows/prismcs2-preview.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install dependencies
+        run: npm install
+      - name: Build Windows installer and portable EXE
+        run: npm run dist
+      - name: Upload Windows builds
+        uses: actions/upload-artifact@v4
+        with:
+          name: PrismCS2-1.0-Windows
+          path: |
+            dist/*.exe
+          if-no-files-found: error
+          retention-days: 14
