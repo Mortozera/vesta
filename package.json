@@ -1,0 +1,40 @@
+{
+  "name": "prismcs2-visual-preview",
+  "version": "1.0.0",
+  "description": "PrismCS2 1.0 standalone visual preview",
+  "main": "main.cjs",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis portable"
+  },
+  "devDependencies": {
+    "electron": "32.3.3",
+    "electron-builder": "25.1.8"
+  },
+  "build": {
+    "appId": "com.prismcs2.visualpreview",
+    "productName": "PrismCS2 Preview",
+    "directories": {
+      "buildResources": "build"
+    },
+    "files": [
+      "main.cjs",
+      "showcase/index.html",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        { "target": "nsis", "arch": ["x64"] },
+        { "target": "portable", "arch": ["x64"] }
+      ],
+      "artifactName": "PrismCS2-1.0-${version}-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  }
+}
